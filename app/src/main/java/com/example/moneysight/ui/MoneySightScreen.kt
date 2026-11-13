@@ -42,6 +42,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -447,120 +453,126 @@ fun MoneySightScreen(
                             }
                         }
 
-                        if (isExpensesExpanded) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                        AnimatedVisibility(
+                            visible = isExpensesExpanded,
+                            enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                            exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Spacer(modifier = Modifier.height(12.dp))
 
-                            // Interactive Spent, Stamped, Unstamped Summary Filter Tabs
-                            val spentDisplay = if (selectedCategoryFilter != null || !selectedGroupFilterId.isNullOrBlank() || expenseSearchQuery.isNotBlank()) filteredTotalExpenses else totalExpenses
+                                // Interactive Spent, Stamped, Unstamped Summary Filter Tabs
+                                val spentDisplay = if (selectedCategoryFilter != null || !selectedGroupFilterId.isNullOrBlank() || expenseSearchQuery.isNotBlank()) filteredTotalExpenses else totalExpenses
 
-                            val isSpentActive = mainExpenseStampFilter == MainExpenseStampFilter.SPENT_ALL
-                            val isStampedActive = mainExpenseStampFilter == MainExpenseStampFilter.STAMPED_ONLY
-                            val isUnstampedActive = mainExpenseStampFilter == MainExpenseStampFilter.UNSTAMPED_ONLY
+                                val isSpentActive = mainExpenseStampFilter == MainExpenseStampFilter.SPENT_ALL
+                                val isStampedActive = mainExpenseStampFilter == MainExpenseStampFilter.STAMPED_ONLY
+                                val isUnstampedActive = mainExpenseStampFilter == MainExpenseStampFilter.UNSTAMPED_ONLY
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                // 1. Spent Box (Mix/All Bills by Default)
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isSpentActive) ExpenseRoseContainer else ExpenseSurface)
-                                        .border(
-                                            if (isSpentActive) 1.5.dp else 1.dp,
-                                            if (isSpentActive) ExpenseRose else ExpenseBorder,
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.SPENT_ALL) }
-                                        .padding(horizontal = 6.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "TOTAL",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = ExpenseRose,
-                                            fontSize = 10.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = CurrencyUtils.formatPounds(spentDisplay),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = ExpenseRose,
-                                            fontSize = 11.sp
-                                        )
+                                    // 1. Spent Box (Mix/All Bills by Default)
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (isSpentActive) ExpenseRoseContainer else ExpenseSurface)
+                                            .border(
+                                                if (isSpentActive) 1.5.dp else 1.dp,
+                                                if (isSpentActive) ExpenseRose else ExpenseBorder,
+                                                RoundedCornerShape(12.dp)
+                                            )
+                                            .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.SPENT_ALL) }
+                                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = "TOTAL",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = ExpenseRose,
+                                                fontSize = 10.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = CurrencyUtils.formatPounds(spentDisplay),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = ExpenseRose,
+                                                fontSize = 11.sp
+                                            )
+                                        }
                                     }
-                                }
 
-                                // 2. Stamped Box (Stamped Only)
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isStampedActive) IncomeGreenContainer else ExpenseSurface)
-                                        .border(
-                                            if (isStampedActive) 1.5.dp else 1.dp,
-                                            if (isStampedActive) IncomeGreen else ExpenseBorder,
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.STAMPED_ONLY) }
-                                        .padding(horizontal = 6.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "STAMPED",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = IncomeGreen,
-                                            fontSize = 10.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = CurrencyUtils.formatPounds(stampedExpensesTotal),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = IncomeGreen,
-                                            fontSize = 11.sp
-                                        )
+                                    // 2. Stamped Box (Stamped Only)
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (isStampedActive) IncomeGreenContainer else ExpenseSurface)
+                                            .border(
+                                                if (isStampedActive) 1.5.dp else 1.dp,
+                                                if (isStampedActive) IncomeGreen else ExpenseBorder,
+                                                RoundedCornerShape(12.dp)
+                                            )
+                                            .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.STAMPED_ONLY) }
+                                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = "STAMPED",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = IncomeGreen,
+                                                fontSize = 10.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = CurrencyUtils.formatPounds(stampedExpensesTotal),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = IncomeGreen,
+                                                fontSize = 11.sp
+                                            )
+                                        }
                                     }
-                                }
 
-                                // 3. Unstamped Box (Unstamped Only)
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isUnstampedActive) ForestSurfaceVariant else ExpenseSurface)
-                                        .border(
-                                            if (isUnstampedActive) 1.5.dp else 1.dp,
-                                            if (isUnstampedActive) TextPrimaryOnDark.copy(alpha = 0.6f) else ExpenseBorder,
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.UNSTAMPED_ONLY) }
-                                        .padding(horizontal = 6.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "UNSTAMPED",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isUnstampedActive) TextPrimaryOnDark else TextSecondaryOnDark,
-                                            fontSize = 10.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = CurrencyUtils.formatPounds(unstampedExpensesTotal),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = TextPrimaryOnDark,
-                                            fontSize = 11.sp
-                                        )
+                                    // 3. Unstamped Box (Unstamped Only)
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (isUnstampedActive) ForestSurfaceVariant else ExpenseSurface)
+                                            .border(
+                                                if (isUnstampedActive) 1.5.dp else 1.dp,
+                                                if (isUnstampedActive) TextPrimaryOnDark.copy(alpha = 0.6f) else ExpenseBorder,
+                                                RoundedCornerShape(12.dp)
+                                            )
+                                            .clickable { viewModel.selectMainExpenseStampFilter(MainExpenseStampFilter.UNSTAMPED_ONLY) }
+                                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = "UNSTAMPED",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isUnstampedActive) TextPrimaryOnDark else TextSecondaryOnDark,
+                                                fontSize = 10.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = CurrencyUtils.formatPounds(unstampedExpensesTotal),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = TextPrimaryOnDark,
+                                                fontSize = 11.sp
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -569,137 +581,139 @@ fun MoneySightScreen(
                 }
             }
 
-            // 4. Expenses Content (Collapsible with Filter Bar & Search)
-            if (isExpensesExpanded) {
-                // Filter Bar
-                if (expenses.isNotEmpty()) {
-                    item(key = "expense_filter_bar") {
-                        ExpenseFilterBar(
-                            searchQuery = expenseSearchQuery,
-                            selectedCategory = selectedCategoryFilter,
-                            selectedGroupId = selectedGroupFilterId,
-                            groups = expenseGroups,
-                            selectedSortOrder = selectedSortOrder,
-                            activeListName = activeListName,
-                            onSearchQueryChanged = { viewModel.onExpenseSearchQueryChanged(it) },
-                            onCategorySelected = { viewModel.onCategoryFilterSelected(it) },
-                            onGroupSelected = { viewModel.selectGroupFilter(it) },
-                            onSortOrderSelected = { viewModel.onSortOrderChanged(it) },
-                            onClearFiltersClicked = { viewModel.clearExpenseFilters() },
-                            onEditBillClicked = { viewModel.openSelectBillToEditDialog() },
-                            onOpenListsClicked = { viewModel.openExpenseListsDialog() }
-                        )
-                    }
-                }
+            // 4. Expenses Content (Smooth Animated Expand & Collapse)
+            item(key = "animated_expenses_content_wrapper") {
+                AnimatedVisibility(
+                    visible = isExpensesExpanded,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Filter Bar
+                        if (expenses.isNotEmpty()) {
+                            ExpenseFilterBar(
+                                searchQuery = expenseSearchQuery,
+                                selectedCategory = selectedCategoryFilter,
+                                selectedGroupId = selectedGroupFilterId,
+                                groups = expenseGroups,
+                                selectedSortOrder = selectedSortOrder,
+                                activeListName = activeListName,
+                                onSearchQueryChanged = { viewModel.onExpenseSearchQueryChanged(it) },
+                                onCategorySelected = { viewModel.onCategoryFilterSelected(it) },
+                                onGroupSelected = { viewModel.selectGroupFilter(it) },
+                                onSortOrderSelected = { viewModel.onSortOrderChanged(it) },
+                                onClearFiltersClicked = { viewModel.clearExpenseFilters() },
+                                onEditBillClicked = { viewModel.openSelectBillToEditDialog() },
+                                onOpenListsClicked = { viewModel.openExpenseListsDialog() }
+                            )
+                        }
 
-                if (expenses.isEmpty()) {
-                    item(key = "empty_expenses") {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
-                            border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ExpenseBorder))
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(28.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                        if (expenses.isEmpty()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
+                                border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ExpenseBorder))
                             ) {
-                                Box(
+                                Column(
                                     modifier = Modifier
-                                        .size(60.dp)
-                                        .clip(CircleShape)
-                                        .background(ExpenseRoseContainer),
-                                    contentAlignment = Alignment.Center
+                                        .fillMaxWidth()
+                                        .padding(28.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(60.dp)
+                                            .clip(CircleShape)
+                                            .background(ExpenseRoseContainer),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Savings,
+                                            contentDescription = null,
+                                            tint = ExpenseRose,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text(
+                                        text = "No expenses recorded yet",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimaryOnDark
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = "Add your income sources above, then record expenses. You can organize expenses into groups/people (e.g. Dad, House, Alex).",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TextSecondaryOnDark,
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 13.sp,
+                                        lineHeight = 18.sp
+                                    )
+                                }
+                            }
+                        } else if (filteredExpenses.isEmpty()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
+                                border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ExpenseBorder))
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Savings,
+                                        imageVector = Icons.Default.FilterList,
                                         contentDescription = null,
                                         tint = ExpenseRose,
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(36.dp)
                                     )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = "No expenses recorded yet",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimaryOnDark
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "Add your income sources above, then record expenses. You can organize expenses into groups/people (e.g. Dad, House, Alex).",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondaryOnDark,
-                                    textAlign = TextAlign.Center,
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp
-                                )
-                            }
-                        }
-                    }
-                } else if (filteredExpenses.isEmpty()) {
-                    item(key = "filtered_empty_expenses") {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
-                            border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ExpenseBorder))
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.FilterList,
-                                    contentDescription = null,
-                                    tint = ExpenseRose,
-                                    modifier = Modifier.size(36.dp)
-                                )
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = "No matching expenses found",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimaryOnDark
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Try adjusting or clearing your group/search filter.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondaryOnDark,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Button(
-                                    onClick = { viewModel.clearExpenseFilters() },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = ExpenseRose,
-                                        contentColor = TextPrimaryOnDark
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Text(
+                                        text = "No matching expenses found",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimaryOnDark
                                     )
-                                ) {
-                                    Text("Clear Search / Filters", fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Try adjusting or clearing your group/search filter.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TextSecondaryOnDark,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Button(
+                                        onClick = { viewModel.clearExpenseFilters() },
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = ExpenseRose,
+                                            contentColor = TextPrimaryOnDark
+                                        )
+                                    ) {
+                                        Text("Clear Search / Filters", fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
-                        }
-                    }
-                } else {
-                    val isLiveList = activeListId == "current"
-                    val isStampActiveOnLive = isStampModeActive && isLiveList
+                        } else {
+                            val isLiveList = activeListId == "current"
+                            val isStampActiveOnLive = isStampModeActive && isLiveList
 
-                    items(
-                        items = filteredExpenses,
-                        key = { it.id }
-                    ) { expense ->
-                        ExpenseItem(
-                            expense = expense,
-                            isStampModeActive = isStampActiveOnLive,
-                            onToggleStampedClicked = { viewModel.toggleExpenseStampedStatus(expense.id) }
-                        )
+                            filteredExpenses.forEach { expense ->
+                                ExpenseItem(
+                                    expense = expense,
+                                    isStampModeActive = isStampActiveOnLive,
+                                    onToggleStampedClicked = { viewModel.toggleExpenseStampedStatus(expense.id) }
+                                )
+                            }
+                        }
                     }
                 }
             }
