@@ -240,7 +240,7 @@ fun MoneySightScreen(
                     .navigationBarsPadding()
                     .padding(horizontal = 8.dp)
                     .offset(y = 28.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // 1. Simulate Button
@@ -252,7 +252,7 @@ fun MoneySightScreen(
                         containerColor = Color(0xFF8E7CC3),
                         contentColor = Color.White
                     ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -272,7 +272,7 @@ fun MoneySightScreen(
                     Text(
                         text = "Simulate",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         color = Color.White
                     )
                 }
@@ -286,7 +286,7 @@ fun MoneySightScreen(
                         containerColor = EntryTeal,
                         contentColor = OnEntryTeal
                     ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -307,33 +307,6 @@ fun MoneySightScreen(
                         fontSize = 14.sp,
                         color = OnEntryTeal
                     )
-                }
-
-                // 3. Calendar Button
-                Button(
-                    onClick = { viewModel.openCalendarDialog() },
-                    modifier = Modifier.height(52.dp),
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF8E7CC3),
-                        contentColor = Color.White
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF7565A8)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CalendarToday,
-                            contentDescription = "Calendar",
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
                 }
             }
         }
