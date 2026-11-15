@@ -25,9 +25,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -100,6 +108,7 @@ fun IfProjectionScreen(
         mutableStateOf(if (totalIncome > 0) totalIncome.toString() else "2500")
     }
     var multiplierInput by remember { mutableStateOf("1") }
+    var isOutgoingsExpanded by remember { mutableStateOf(false) }
 
     val includedExpensesMap = remember(liveExpenses) {
         mutableStateMapOf<String, Boolean>().apply {
@@ -234,8 +243,10 @@ fun IfProjectionScreen(
                 }
             }
 
-            // 2. Outgoing Bills Box Section (With Checkboxes)
+            // 2. Outgoing Bills Box Section (Collapsible with Checkboxes)
             item(key = "outgoings_section") {
+                val includedCount = liveExpenses.count { includedExpensesMap[it.id] != false }
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -244,96 +255,139 @@ fun IfProjectionScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isOutgoingsExpanded = !isOutgoingsExpanded },
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "OUTGOINGS / LIVE BILLS",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = ExpenseRose,
-                                fontSize = 11.sp,
-                                letterSpacing = 0.5.sp
-                            )
-                            Text(
-                                text = "Tick box to include bill",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = textSecondary,
-                                fontSize = 11.sp
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = "OUTGOINGS / LIVE BILLS",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ExpenseRose,
+                                    fontSize = 11.sp,
+                                    letterSpacing = 0.5.sp
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(ExpenseRoseContainer)
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "$includedCount of ${liveExpenses.size}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseRose,
+                                        fontSize = 10.sp
+                                    )
+                                }
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (isOutgoingsExpanded) "Hide" else "Show Bills",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = textSecondary,
+                                    fontSize = 11.sp
+                                )
+                                IconButton(
+                                    onClick = { isOutgoingsExpanded = !isOutgoingsExpanded },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isOutgoingsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (isOutgoingsExpanded) "Collapse Outgoings" else "Expand Outgoings",
+                                        tint = ExpenseRose
+                                    )
+                                }
+                            }
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        AnimatedVisibility(
+                            visible = isOutgoingsExpanded,
+                            enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                            exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Spacer(modifier = Modifier.height(10.dp))
 
-                        if (liveExpenses.isEmpty()) {
-                            Text(
-                                text = "No live bills recorded yet.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = textSecondary,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
-                        } else {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                liveExpenses.forEach { expense ->
-                                    val isIncluded = includedExpensesMap[expense.id] ?: true
-
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(innerBoxBg)
-                                            .clickable {
-                                                includedExpensesMap[expense.id] = !isIncluded
-                                            }
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                if (liveExpenses.isEmpty()) {
+                                    Text(
+                                        text = "No live bills recorded yet.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = textSecondary,
+                                        modifier = Modifier.padding(vertical = 8.dp)
+                                    )
+                                } else {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Checkbox(
-                                                checked = isIncluded,
-                                                onCheckedChange = { checked ->
-                                                    includedExpensesMap[expense.id] = checked
-                                                },
-                                                colors = CheckboxDefaults.colors(
-                                                    checkedColor = primaryTeal,
-                                                    uncheckedColor = textSecondary
-                                                )
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Column {
+                                        liveExpenses.forEach { expense ->
+                                            val isIncluded = includedExpensesMap[expense.id] ?: true
+
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(innerBoxBg)
+                                                    .clickable {
+                                                        includedExpensesMap[expense.id] = !isIncluded
+                                                    }
+                                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Checkbox(
+                                                        checked = isIncluded,
+                                                        onCheckedChange = { checked ->
+                                                            includedExpensesMap[expense.id] = checked
+                                                        },
+                                                        colors = CheckboxDefaults.colors(
+                                                            checkedColor = primaryTeal,
+                                                            uncheckedColor = textSecondary
+                                                        )
+                                                    )
+                                                    Spacer(modifier = Modifier.width(6.dp))
+                                                    Column {
+                                                        Text(
+                                                            text = expense.description,
+                                                            style = MaterialTheme.typography.titleMedium,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
+                                                            fontSize = 14.sp,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        Text(
+                                                            text = "Group: ${expense.groupName}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = textSecondary,
+                                                            fontSize = 11.sp
+                                                        )
+                                                    }
+                                                }
+
                                                 Text(
-                                                    text = expense.description,
+                                                    text = "-${CurrencyUtils.formatPounds(expense.amount)}",
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
-                                                    fontSize = 14.sp,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Text(
-                                                    text = "Group: ${expense.groupName}",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = textSecondary,
-                                                    fontSize = 11.sp
+                                                    color = if (isIncluded) ExpenseRose else textSecondary.copy(alpha = 0.5f),
+                                                    fontSize = 14.sp
                                                 )
                                             }
                                         }
-
-                                        Text(
-                                            text = "-${CurrencyUtils.formatPounds(expense.amount)}",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isIncluded) ExpenseRose else textSecondary.copy(alpha = 0.5f),
-                                            fontSize = 14.sp
-                                        )
                                     }
                                 }
                             }
