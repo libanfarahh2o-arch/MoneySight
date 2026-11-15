@@ -639,12 +639,34 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
     private val _showSimulateGraphDialog = MutableStateFlow(false)
     val showSimulateGraphDialog: StateFlow<Boolean> = _showSimulateGraphDialog.asStateFlow()
 
+    private val _showIfProjectionDialog = MutableStateFlow(false)
+    val showIfProjectionDialog: StateFlow<Boolean> = _showIfProjectionDialog.asStateFlow()
+
     fun openSimulateGraphDialog() {
         _showSimulateGraphDialog.value = true
     }
 
     fun dismissSimulateGraphDialog() {
         _showSimulateGraphDialog.value = false
+    }
+
+    private val _showCalendarDialog = MutableStateFlow(false)
+    val showCalendarDialog: StateFlow<Boolean> = _showCalendarDialog.asStateFlow()
+
+    fun openCalendarDialog() {
+        _showCalendarDialog.value = true
+    }
+
+    fun dismissCalendarDialog() {
+        _showCalendarDialog.value = false
+    }
+
+    fun openIfProjectionDialog() {
+        _showIfProjectionDialog.value = true
+    }
+
+    fun dismissIfProjectionDialog() {
+        _showIfProjectionDialog.value = false
     }
 
     fun openSettingsDialog() {
