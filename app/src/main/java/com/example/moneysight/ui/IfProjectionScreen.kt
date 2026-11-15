@@ -423,11 +423,11 @@ fun IfProjectionScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             listOf(
-                                "1" to "1x (1 Month)",
-                                "3" to "3x (3 Months)",
-                                "6" to "6x (6 Months)",
-                                "12" to "12x (1 Year)",
-                                "24" to "24x (2 Years)"
+                                "1" to "(1 Month)",
+                                "3" to "(3 Months)",
+                                "6" to "(6 Months)",
+                                "12" to "(1 Year)",
+                                "24" to "(2 Years)"
                             ).forEach { (multVal, label) ->
                                 val isSelected = multiplierInput == multVal
                                 Box(
@@ -464,7 +464,7 @@ fun IfProjectionScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Custom Multiplier (Times)", color = textSecondary, fontSize = 12.sp) },
+                            label = { Text("Custom Multiplier (Months)", color = textSecondary, fontSize = 12.sp) },
                             placeholder = { Text("e.g. 5, 10, 18", color = textSecondary.copy(alpha = 0.5f)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -498,7 +498,7 @@ fun IfProjectionScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "PROJECTED RESULT (${multiplier}x DURATION)",
+                            text = "PROJECTED RESULT ($multiplier MONTHS)",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose,
