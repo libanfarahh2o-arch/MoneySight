@@ -44,6 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
@@ -52,6 +53,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -153,6 +155,20 @@ fun MoneySightScreen(
     var isIncomeExpanded by remember { mutableStateOf(false) }
     var isEntryExpanded by remember { mutableStateOf(false) }
     var isExpensesExpanded by remember { mutableStateOf(true) }
+
+    // Prevent initial launch animation blink/glitch
+    var isFirstLaunch by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        isFirstLaunch = false
+    }
+
+    val expensesEnterAnim = remember(isFirstLaunch) {
+        if (isFirstLaunch) {
+            EnterTransition.None
+        } else {
+            expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300))
+        }
+    }
 
     // Income Source Dialog States
     val showIncomeDialog by viewModel.showIncomeDialog.collectAsStateWithLifecycle()
@@ -624,7 +640,7 @@ fun MoneySightScreen(
             item(key = "animated_expenses_content_wrapper") {
                 AnimatedVisibility(
                     visible = isExpensesExpanded,
-                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    enter = expensesEnterAnim,
                     exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
                 ) {
                     Column(
