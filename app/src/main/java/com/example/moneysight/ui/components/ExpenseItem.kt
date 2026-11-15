@@ -68,9 +68,17 @@ fun ExpenseItem(
     isStampModeActive: Boolean = false,
     onToggleStampedClicked: () -> Unit = {}
 ) {
+    val cardBg = when {
+        isStampModeActive && expense.isStamped -> IncomeGreenContainer.copy(alpha = 0.55f)
+        isStampModeActive -> Color(0xFF1B362A)
+        expense.isStamped -> IncomeGreenContainer.copy(alpha = 0.35f)
+        else -> ExpenseSurface
+    }
+
     val cardBorder = when {
-        isStampModeActive -> BorderStroke(1.5.dp, IncomeGreen)
-        expense.isStamped -> BorderStroke(1.5.dp, IncomeGreen.copy(alpha = 0.6f))
+        isStampModeActive && expense.isStamped -> BorderStroke(2.5.dp, Color(0xFF4CAF50))
+        isStampModeActive -> BorderStroke(2.5.dp, Color(0xFF66BB6A))
+        expense.isStamped -> BorderStroke(1.5.dp, IncomeGreen.copy(alpha = 0.7f))
         else -> BorderStroke(1.dp, ExpenseBorder)
     }
 
@@ -81,7 +89,7 @@ fun ExpenseItem(
                 onToggleStampedClicked()
             },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
+        colors = CardDefaults.cardColors(containerColor = cardBg),
         border = cardBorder
     ) {
         Box(
@@ -163,7 +171,7 @@ fun ExpenseItem(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Right Side: Amount (Top Right) + Due Date Indicator Underneath
+                // Right Side: Amount (Top Right) + Due Date / Stamp Target Indicator
                 Column(
                     horizontalAlignment = Alignment.End
                 ) {
@@ -174,7 +182,33 @@ fun ExpenseItem(
                         color = if (expense.isStamped) IncomeGreen else ExpenseRose
                     )
 
-                    if (!expense.isStamped && expense.dueDate.isNotBlank()) {
+                    if (isStampModeActive && !expense.isStamped) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF2E7D32).copy(alpha = 0.35f))
+                                .border(1.2.dp, Color(0xFF81C784), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "★",
+                                    color = Color(0xFF81C784),
+                                    fontSize = 9.sp
+                                )
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Text(
+                                    text = "TAP TO STAMP",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF81C784),
+                                    fontSize = 9.5.sp,
+                                    letterSpacing = 0.5.sp
+                                )
+                            }
+                        }
+                    } else if (!expense.isStamped && expense.dueDate.isNotBlank()) {
                         Spacer(modifier = Modifier.height(3.dp))
                         val dueStatus = DateUtils.calculateDueDateStatus(expense.dueDate)
                         val (statusText, textColor) = when (dueStatus) {
