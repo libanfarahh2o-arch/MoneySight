@@ -835,7 +835,7 @@ fun BillChecklistScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Reset All Bills to Unpaid?",
+                        text = "Reset Bill Checklist?",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimaryOnDark
@@ -844,7 +844,7 @@ fun BillChecklistScreen(
             },
             text = {
                 Text(
-                    text = "Are you sure you want to reset all bills to unpaid? This will unmark all paid bills so you can start a new Simulate list.",
+                    text = "Are you sure you want to reset the bill checklist? Stamped bills will be marked as ticked, and unstamped bills will be marked as unticked.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondaryOnDark
                 )
@@ -858,7 +858,7 @@ fun BillChecklistScreen(
                         contentColor = OnChecklistPurple
                     )
                 ) {
-                    Text("Reset All Bills", fontWeight = FontWeight.Bold)
+                    Text("Reset Checklist", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

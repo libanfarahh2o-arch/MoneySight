@@ -474,7 +474,8 @@ class MoneySightRepository(private val context: Context) {
             } catch (e: Exception) {
                 emptyList()
             }
-            val updatedList = currentList + expense
+            val formatted = if (expense.isStamped) expense.copy(isPaid = true) else expense
+            val updatedList = currentList + formatted
             preferences[PreferencesKeys.EXPENSES_JSON] = json.encodeToString(updatedList)
         }
     }
@@ -660,7 +661,10 @@ class MoneySightRepository(private val context: Context) {
             } catch (e: Exception) {
                 emptyList()
             }
-            val updatedList = currentList.map { it.copy(isPaid = false) }
+            // Default: Stamped bills are ticked (isPaid = true), Unstamped bills are unticked (isPaid = false)
+            val updatedList = currentList.map { expense ->
+                expense.copy(isPaid = expense.isStamped)
+            }
             preferences[PreferencesKeys.EXPENSES_JSON] = json.encodeToString(updatedList)
         }
     }
@@ -673,8 +677,13 @@ class MoneySightRepository(private val context: Context) {
             } catch (e: Exception) {
                 emptyList()
             }
-            val updatedList = currentList.map {
-                if (it.id == expenseId) it.copy(isStamped = !it.isStamped) else it
+            val updatedList = currentList.map { expense ->
+                if (expense.id == expenseId) {
+                    val newStamped = !expense.isStamped
+                    expense.copy(isStamped = newStamped, isPaid = newStamped)
+                } else {
+                    expense
+                }
             }
             preferences[PreferencesKeys.EXPENSES_JSON] = json.encodeToString(updatedList)
         }
