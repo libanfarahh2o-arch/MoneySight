@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneysight.app.ui.BillChecklistScreen
+import com.moneysight.app.ui.IfProjectionScreen
 import com.moneysight.app.ui.MoneySightScreen
 import com.moneysight.app.ui.theme.MoneySightTheme
 import com.moneysight.app.viewmodel.AppScreen
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
                 when (currentScreen) {
                     AppScreen.MAIN -> MoneySightScreen(viewModel = viewModel)
                     AppScreen.BILL_CHECKLIST -> BillChecklistScreen(viewModel = viewModel)
+                    AppScreen.IF_PROJECTION -> IfProjectionScreen(viewModel = viewModel)
                 }
             }
         }

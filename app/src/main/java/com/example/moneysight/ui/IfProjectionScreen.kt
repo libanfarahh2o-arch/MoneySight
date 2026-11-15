@@ -1,0 +1,559 @@
+package com.moneysight.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.moneysight.app.ui.theme.ExpenseRose
+import com.moneysight.app.ui.theme.ExpenseRoseContainer
+import com.moneysight.app.ui.theme.IncomeGreen
+import com.moneysight.app.ui.theme.IncomeGreenContainer
+import com.moneysight.app.ui.theme.LocalMoneySightColors
+import com.moneysight.app.util.CurrencyUtils
+import com.moneysight.app.viewmodel.AppScreen
+import com.moneysight.app.viewmodel.MoneySightViewModel
+
+/**
+ * Full-Screen "IF Projection Calculator" Page.
+ * Styled with a distinct Teal/Emerald color theme matching the IF button.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun IfProjectionScreen(
+    viewModel: MoneySightViewModel,
+    modifier: Modifier = Modifier
+) {
+    val liveExpenses by viewModel.liveExpenses.collectAsStateWithLifecycle()
+    val totalIncome by viewModel.totalIncome.collectAsStateWithLifecycle()
+
+    val isDark = LocalMoneySightColors.current.isDark
+
+    // Unique IF Page Teal Color Palette
+    val tealBg = if (isDark) Color(0xFF0B1B19) else Color(0xFFF0FDFA)
+    val cardBg = if (isDark) Color(0xFF122825) else Color(0xFFFFFFFF)
+    val cardBorder = if (isDark) Color(0xFF1D3E3A) else Color(0xFFCCFBF1)
+    val innerBoxBg = if (isDark) Color(0xFF0C1D1B) else Color(0xFFE6F8F5)
+    val primaryTeal = if (isDark) Color(0xFF14B8A6) else Color(0xFF0D9488)
+    val lightTealContainer = if (isDark) Color(0xFF163E3A) else Color(0xFFCCFBF1)
+    val textPrimary = if (isDark) Color(0xFFECFDF5) else Color(0xFF0F172A)
+    val textSecondary = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+
+    var incomeInput by remember(totalIncome) {
+        mutableStateOf(if (totalIncome > 0) totalIncome.toString() else "2500")
+    }
+    var multiplierInput by remember { mutableStateOf("1") }
+
+    val includedExpensesMap = remember(liveExpenses) {
+        mutableStateMapOf<String, Boolean>().apply {
+            liveExpenses.forEach { this[it.id] = true }
+        }
+    }
+
+    val multiplier = multiplierInput.toIntOrNull()?.coerceAtLeast(1) ?: 1
+    val parsedIncome = CurrencyUtils.parseAmount(incomeInput) ?: 0.0
+
+    val selectedExpensesSum = remember(liveExpenses, includedExpensesMap.toMap()) {
+        liveExpenses.filter { includedExpensesMap[it.id] != false }.sumOf { it.amount }
+    }
+
+    val projectedIncomeTotal = parsedIncome * multiplier
+    val projectedOutgoingsTotal = selectedExpensesSum * multiplier
+    val projectedNetBalance = projectedIncomeTotal - projectedOutgoingsTotal
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = tealBg,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(lightTealContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("⚡", fontSize = 16.sp)
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "IF Projection Calculator",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = textPrimary
+                            )
+                            Text(
+                                text = "Multiply income & outgoings over time",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = textSecondary,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { viewModel.navigateTo(AppScreen.MAIN) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Main",
+                            tint = textPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = tealBg)
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = paddingValues.calculateTopPadding() + 8.dp,
+                end = 16.dp,
+                bottom = paddingValues.calculateBottomPadding() + 24.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // 1. Income Box Banner
+            item(key = "income_banner") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.5.dp, cardBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "INCOME / PAYDAY (£)",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = IncomeGreen,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.5.sp
+                            )
+                            Text(
+                                text = "Period Income",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = textSecondary,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = incomeInput,
+                            onValueChange = { input ->
+                                val clean = input.replace(",", ".")
+                                if (clean.isEmpty() || clean.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                                    incomeInput = clean
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("0.00", color = textSecondary.copy(alpha = 0.5f)) },
+                            prefix = { Text("£", fontWeight = FontWeight.Bold, color = IncomeGreen, fontSize = 18.sp) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = innerBoxBg,
+                                unfocusedContainerColor = innerBoxBg,
+                                focusedBorderColor = IncomeGreen,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedTextColor = textPrimary,
+                                unfocusedTextColor = textPrimary,
+                                cursorColor = IncomeGreen
+                            )
+                        )
+                    }
+                }
+            }
+
+            // 2. Outgoing Bills Box Section (With Checkboxes)
+            item(key = "outgoings_section") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.5.dp, cardBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "OUTGOINGS / LIVE BILLS",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = ExpenseRose,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.5.sp
+                            )
+                            Text(
+                                text = "Tick box to include bill",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = textSecondary,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        if (liveExpenses.isEmpty()) {
+                            Text(
+                                text = "No live bills recorded yet.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = textSecondary,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                liveExpenses.forEach { expense ->
+                                    val isIncluded = includedExpensesMap[expense.id] ?: true
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(innerBoxBg)
+                                            .clickable {
+                                                includedExpensesMap[expense.id] = !isIncluded
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Checkbox(
+                                                checked = isIncluded,
+                                                onCheckedChange = { checked ->
+                                                    includedExpensesMap[expense.id] = checked
+                                                },
+                                                colors = CheckboxDefaults.colors(
+                                                    checkedColor = primaryTeal,
+                                                    uncheckedColor = textSecondary
+                                                )
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Column {
+                                                Text(
+                                                    text = expense.description,
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
+                                                    fontSize = 14.sp,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = "Group: ${expense.groupName}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = textSecondary,
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                        }
+
+                                        Text(
+                                            text = "-${CurrencyUtils.formatPounds(expense.amount)}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isIncluded) ExpenseRose else textSecondary.copy(alpha = 0.5f),
+                                            fontSize = 14.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Duration / Multiplier Selector
+            item(key = "multiplier_section") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.5.dp, cardBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "TIME MULTIPLIER (DURATION)",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = primaryTeal,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.5.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "1" to "1x (1 Month)",
+                                "3" to "3x (3 Months)",
+                                "6" to "6x (6 Months)",
+                                "12" to "12x (1 Year)",
+                                "24" to "24x (2 Years)"
+                            ).forEach { (multVal, label) ->
+                                val isSelected = multiplierInput == multVal
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) primaryTeal else innerBoxBg)
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) primaryTeal else cardBorder,
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable { multiplierInput = multVal }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) Color.White else textSecondary,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        OutlinedTextField(
+                            value = multiplierInput,
+                            onValueChange = { input ->
+                                val clean = input.filter { it.isDigit() }
+                                if (clean.length <= 3) {
+                                    multiplierInput = clean
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Custom Multiplier (Times)", color = textSecondary, fontSize = 12.sp) },
+                            placeholder = { Text("e.g. 5, 10, 18", color = textSecondary.copy(alpha = 0.5f)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = innerBoxBg,
+                                unfocusedContainerColor = innerBoxBg,
+                                focusedBorderColor = primaryTeal,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedTextColor = textPrimary,
+                                unfocusedTextColor = textPrimary,
+                                cursorColor = primaryTeal
+                            )
+                        )
+                    }
+                }
+            }
+
+            // 4. Projection Results Banner
+            item(key = "projection_results_banner") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (projectedNetBalance >= 0) IncomeGreenContainer else ExpenseRoseContainer
+                    ),
+                    border = BorderStroke(
+                        1.5.dp,
+                        if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            text = "PROJECTED RESULT (${multiplier}x DURATION)",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.8.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Money Made (Income)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = textSecondary,
+                                    fontSize = 11.5.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "+${CurrencyUtils.formatPounds(projectedIncomeTotal)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = IncomeGreen,
+                                    fontSize = 17.sp
+                                )
+                            }
+
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "Money Paid (Outgoings)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = textSecondary,
+                                    fontSize = 11.5.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "-${CurrencyUtils.formatPounds(projectedOutgoingsTotal)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = ExpenseRose,
+                                    fontSize = 17.sp
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Net Projected Profit",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = textPrimary
+                            )
+                            Text(
+                                text = "${if (projectedNetBalance >= 0) "+" else ""}${CurrencyUtils.formatPounds(projectedNetBalance)}",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose,
+                                fontSize = 22.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 5. Navigation Action Buttons
+            item(key = "action_buttons") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            multiplierInput = "1"
+                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, cardBorder)
+                    ) {
+                        Text("Reset All", color = textSecondary, fontWeight = FontWeight.Bold)
+                    }
+
+                    Button(
+                        onClick = { viewModel.navigateTo(AppScreen.MAIN) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = primaryTeal,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("Back to Main", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}

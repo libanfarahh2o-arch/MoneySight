@@ -277,9 +277,9 @@ fun MoneySightScreen(
                     )
                 }
 
-                // 2. IF Button (What-If Projection Calculator)
+                // 2. IF Button (What-If Projection Calculator Full Page)
                 Button(
-                    onClick = { viewModel.openIfProjectionDialog() },
+                    onClick = { viewModel.navigateTo(AppScreen.IF_PROJECTION) },
                     modifier = Modifier.height(52.dp),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
