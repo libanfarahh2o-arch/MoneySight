@@ -254,21 +254,21 @@ fun MoneySightScreen(
             Row(
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 12.dp)
                     .offset(y = 28.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(1.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 1. Simulate Button
+                // Left Half: Simulate Button (Curve on left, straight on right)
                 Button(
                     onClick = { viewModel.navigateTo(AppScreen.BILL_CHECKLIST) },
                     modifier = Modifier.height(52.dp),
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 4.dp, bottomEnd = 4.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF8E7CC3),
                         contentColor = Color.White
                     ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -288,21 +288,21 @@ fun MoneySightScreen(
                     Text(
                         text = "Simulate",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         color = Color.White
                     )
                 }
 
-                // 2. IF Button (What-If Projection Calculator Full Page)
+                // Right Half: IF Button (Straight on left, curve on right)
                 Button(
                     onClick = { viewModel.navigateTo(AppScreen.IF_PROJECTION) },
                     modifier = Modifier.height(52.dp),
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 26.dp, bottomEnd = 26.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = EntryTeal,
                         contentColor = OnEntryTeal
                     ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
