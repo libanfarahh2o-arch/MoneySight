@@ -326,10 +326,47 @@ fun IfProjectionScreen(
                                         modifier = Modifier.padding(vertical = 8.dp)
                                     )
                                 } else {
+                                    val allSelected = liveExpenses.all { includedExpensesMap[it.id] != false }
+
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
+                                        // Select All / Deselect All Sub-Header Action Row
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "Tick box to include bill:",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = textSecondary,
+                                                fontSize = 11.sp
+                                            )
+
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(innerBoxBg)
+                                                    .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+                                                    .clickable {
+                                                        val target = !allSelected
+                                                        liveExpenses.forEach { includedExpensesMap[it.id] = target }
+                                                    }
+                                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = if (allSelected) "Deselect All" else "Select All",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = primaryTeal,
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                        }
+
                                         liveExpenses.forEach { expense ->
                                             val isIncluded = includedExpensesMap[expense.id] ?: true
 
