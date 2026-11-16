@@ -1,5 +1,6 @@
 package com.moneysight.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -89,6 +90,10 @@ fun IfProjectionScreen(
     viewModel: MoneySightViewModel,
     modifier: Modifier = Modifier
 ) {
+    BackHandler {
+        viewModel.navigateTo(AppScreen.MAIN)
+    }
+
     val liveExpenses by viewModel.liveExpenses.collectAsStateWithLifecycle()
     val totalIncome by viewModel.totalIncome.collectAsStateWithLifecycle()
 
