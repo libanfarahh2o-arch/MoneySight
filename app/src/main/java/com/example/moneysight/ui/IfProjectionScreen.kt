@@ -35,8 +35,10 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -114,6 +116,7 @@ fun IfProjectionScreen(
     }
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
+    var outgoingsSearchQuery by remember { mutableStateOf("") }
 
     val includedExpensesMap = remember(liveExpenses) {
         mutableStateMapOf<String, Boolean>().apply {
@@ -331,12 +334,70 @@ fun IfProjectionScreen(
                                         modifier = Modifier.padding(vertical = 8.dp)
                                     )
                                 } else {
-                                    val allSelected = liveExpenses.all { includedExpensesMap[it.id] != false }
+                                    val filteredOutgoings = remember(liveExpenses, outgoingsSearchQuery) {
+                                        if (outgoingsSearchQuery.isBlank()) {
+                                            liveExpenses
+                                        } else {
+                                            val query = outgoingsSearchQuery.trim()
+                                            liveExpenses.filter { expense ->
+                                                expense.description.contains(query, ignoreCase = true) ||
+                                                expense.groupName.contains(query, ignoreCase = true) ||
+                                                expense.category.contains(query, ignoreCase = true)
+                                            }
+                                        }
+                                    }
+
+                                    val allSelected = filteredOutgoings.isNotEmpty() && filteredOutgoings.all { includedExpensesMap[it.id] != false }
 
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
+                                        // Outgoings Search Input Bar
+                                        OutlinedTextField(
+                                            value = outgoingsSearchQuery,
+                                            onValueChange = { outgoingsSearchQuery = it },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            placeholder = {
+                                                Text(
+                                                    "Search outgoings by name or group...",
+                                                    color = textSecondary.copy(alpha = 0.5f),
+                                                    fontSize = 12.5.sp
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Default.Search,
+                                                    contentDescription = "Search Outgoings",
+                                                    tint = primaryTeal,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            trailingIcon = {
+                                                if (outgoingsSearchQuery.isNotEmpty()) {
+                                                    IconButton(onClick = { outgoingsSearchQuery = "" }) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Close,
+                                                            contentDescription = "Clear Search",
+                                                            tint = textSecondary,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(12.dp),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedContainerColor = innerBoxBg,
+                                                unfocusedContainerColor = innerBoxBg,
+                                                focusedBorderColor = primaryTeal,
+                                                unfocusedBorderColor = cardBorder,
+                                                focusedTextColor = textPrimary,
+                                                unfocusedTextColor = textPrimary,
+                                                cursorColor = primaryTeal
+                                            )
+                                        )
+
                                         // Select All / Deselect All Sub-Header Action Row
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -357,7 +418,7 @@ fun IfProjectionScreen(
                                                     .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
                                                     .clickable {
                                                         val target = !allSelected
-                                                        liveExpenses.forEach { includedExpensesMap[it.id] = target }
+                                                        filteredOutgoings.forEach { includedExpensesMap[it.id] = target }
                                                     }
                                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                                 contentAlignment = Alignment.Center
@@ -372,62 +433,71 @@ fun IfProjectionScreen(
                                             }
                                         }
 
-                                        liveExpenses.forEach { expense ->
-                                            val isIncluded = includedExpensesMap[expense.id] ?: true
+                                        if (filteredOutgoings.isEmpty()) {
+                                            Text(
+                                                text = "No outgoings match '$outgoingsSearchQuery'",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = textSecondary,
+                                                modifier = Modifier.padding(vertical = 8.dp)
+                                            )
+                                        } else {
+                                            filteredOutgoings.forEach { expense ->
+                                                val isIncluded = includedExpensesMap[expense.id] ?: true
 
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(innerBoxBg)
-                                                    .clickable {
-                                                        includedExpensesMap[expense.id] = !isIncluded
-                                                    }
-                                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
                                                 Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clip(RoundedCornerShape(12.dp))
+                                                        .background(innerBoxBg)
+                                                        .clickable {
+                                                            includedExpensesMap[expense.id] = !isIncluded
+                                                        }
+                                                        .padding(horizontal = 10.dp, vertical = 8.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.weight(1f)
+                                                    horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
-                                                    Checkbox(
-                                                        checked = isIncluded,
-                                                        onCheckedChange = { checked ->
-                                                            includedExpensesMap[expense.id] = checked
-                                                        },
-                                                        colors = CheckboxDefaults.colors(
-                                                            checkedColor = primaryTeal,
-                                                            uncheckedColor = textSecondary
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        modifier = Modifier.weight(1f)
+                                                    ) {
+                                                        Checkbox(
+                                                            checked = isIncluded,
+                                                            onCheckedChange = { checked ->
+                                                                includedExpensesMap[expense.id] = checked
+                                                            },
+                                                            colors = CheckboxDefaults.colors(
+                                                                checkedColor = primaryTeal,
+                                                                uncheckedColor = textSecondary
+                                                            )
                                                         )
-                                                    )
-                                                    Spacer(modifier = Modifier.width(6.dp))
-                                                    Column {
-                                                        Text(
-                                                            text = expense.description,
-                                                            style = MaterialTheme.typography.titleMedium,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
-                                                            fontSize = 14.sp,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                        Text(
-                                                            text = "Group: ${expense.groupName}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = textSecondary,
-                                                            fontSize = 11.sp
-                                                        )
+                                                        Spacer(modifier = Modifier.width(6.dp))
+                                                        Column {
+                                                            Text(
+                                                                text = expense.description,
+                                                                style = MaterialTheme.typography.titleMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
+                                                                fontSize = 14.sp,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                            Text(
+                                                                text = "Group: ${expense.groupName}",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = textSecondary,
+                                                                fontSize = 11.sp
+                                                            )
+                                                        }
                                                     }
-                                                }
 
-                                                Text(
-                                                    text = "-${CurrencyUtils.formatPounds(expense.amount)}",
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (isIncluded) ExpenseRose else textSecondary.copy(alpha = 0.5f),
-                                                    fontSize = 14.sp
-                                                )
+                                                    Text(
+                                                        text = "-${CurrencyUtils.formatPounds(expense.amount)}",
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (isIncluded) ExpenseRose else textSecondary.copy(alpha = 0.5f),
+                                                        fontSize = 14.sp
+                                                    )
+                                                }
                                             }
                                         }
                                     }
