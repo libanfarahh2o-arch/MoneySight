@@ -609,42 +609,6 @@ fun IfProjectionScreen(
                     }
                 }
             }
-
-            // 5. Navigation Action Buttons
-            item(key = "action_buttons") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            multiplierInput = "1"
-                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, cardBorder)
-                    ) {
-                        Text("Reset All", color = textSecondary, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = { viewModel.navigateTo(AppScreen.MAIN) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = primaryTeal,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text("Back to Main", fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
         }
     }
 }
