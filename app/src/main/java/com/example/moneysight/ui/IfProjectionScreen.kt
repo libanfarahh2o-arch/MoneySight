@@ -423,11 +423,11 @@ fun IfProjectionScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             listOf(
-                                "1" to "(1 Month)",
-                                "3" to "(3 Months)",
-                                "6" to "(6 Months)",
-                                "12" to "(1 Year)",
-                                "24" to "(2 Years)"
+                                "1" to "1 Month",
+                                "3" to "3 Months",
+                                "6" to "6 Months",
+                                "12" to "1 Year",
+                                "24" to "2 Years"
                             ).forEach { (multVal, label) ->
                                 val isSelected = multiplierInput == multVal
                                 Box(
