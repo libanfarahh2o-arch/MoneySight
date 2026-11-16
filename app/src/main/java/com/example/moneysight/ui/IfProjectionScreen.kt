@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -174,6 +175,22 @@ fun IfProjectionScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back to Main",
                             tint = textPrimary
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
+                            multiplierInput = "1"
+                            outgoingsSearchQuery = ""
+                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Reset IF Calculator",
+                            tint = primaryTeal
                         )
                     }
                 },
