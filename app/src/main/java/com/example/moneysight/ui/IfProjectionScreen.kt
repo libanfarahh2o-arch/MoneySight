@@ -102,15 +102,15 @@ fun IfProjectionScreen(
 
     val isDark = LocalMoneySightColors.current.isDark
 
-    // Unique IF Page Teal Color Palette
-    val tealBg = if (isDark) Color(0xFF0B1B19) else Color(0xFFF0FDFA)
-    val cardBg = if (isDark) Color(0xFF122825) else Color(0xFFFFFFFF)
-    val cardBorder = if (isDark) Color(0xFF1D3E3A) else Color(0xFFCCFBF1)
-    val innerBoxBg = if (isDark) Color(0xFF0C1D1B) else Color(0xFFE6F8F5)
-    val primaryTeal = if (isDark) Color(0xFF14B8A6) else Color(0xFF0D9488)
-    val lightTealContainer = if (isDark) Color(0xFF163E3A) else Color(0xFFCCFBF1)
-    val textPrimary = if (isDark) Color(0xFFECFDF5) else Color(0xFF0F172A)
-    val textSecondary = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+    // Unique IF Page Deep Obsidian Cyan / Electric Turquoise Color Palette
+    val tealBg = if (isDark) Color(0xFF041D1A) else Color(0xFFE6FFFA)
+    val cardBg = if (isDark) Color(0xFF0A2A26) else Color(0xFFFFFFFF)
+    val cardBorder = if (isDark) Color(0xFF14534C) else Color(0xFF99F6E4)
+    val innerBoxBg = if (isDark) Color(0xFF06211E) else Color(0xFFCCFBF1)
+    val primaryTeal = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0D9488)
+    val lightTealContainer = if (isDark) Color(0xFF114B44) else Color(0xFF99F6E4)
+    val textPrimary = if (isDark) Color(0xFFF0FDF4) else Color(0xFF022C22)
+    val textSecondary = if (isDark) Color(0xFF99F6E4).copy(alpha = 0.8f) else Color(0xFF115E59)
 
     var incomeInput by remember(totalIncome) {
         mutableStateOf(if (totalIncome > 0) totalIncome.toString() else "2500")
