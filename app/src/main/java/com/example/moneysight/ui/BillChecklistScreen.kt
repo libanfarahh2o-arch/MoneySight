@@ -1,6 +1,7 @@
 package com.moneysight.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -416,8 +417,8 @@ fun BillChecklistScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = ChecklistSurface),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistBorder))
+                    colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
+                    border = BorderStroke(1.dp, ExpenseBorder)
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp)
@@ -438,13 +439,13 @@ fun BillChecklistScreen(
                                     modifier = Modifier
                                         .size(32.dp)
                                         .clip(CircleShape)
-                                        .background(ChecklistPurpleContainer),
+                                        .background(ExpenseRoseContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ListAlt,
                                         contentDescription = null,
-                                        tint = ChecklistPurpleLight,
+                                        tint = ExpenseRose,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -460,14 +461,14 @@ fun BillChecklistScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(ChecklistPurpleContainer)
+                                            .background(ExpenseRoseContainer)
                                             .padding(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = "${checklistExpenses.size}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = ChecklistPurpleLight
+                                            color = ExpenseRose
                                         )
                                     }
                                 }
@@ -480,7 +481,7 @@ fun BillChecklistScreen(
                                 Icon(
                                     imageVector = if (isSimulateListExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                     contentDescription = if (isSimulateListExpanded) "Collapse Expenses" else "Expand Expenses",
-                                    tint = ChecklistPurpleLight
+                                    tint = ExpenseRose
                                 )
                             }
                         }
