@@ -270,6 +270,9 @@ fun BillChecklistScreen(
         ) {
             // 0. Manual Income Allocation Space (On Top of Summary)
             item {
+                val incomeAmount = CurrencyUtils.parseAmount(localIncomeText) ?: 0.0
+                val remainingAfterUnpaid = incomeAmount - unpaidExpensesTotal
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -317,50 +320,7 @@ fun BillChecklistScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Manual Income Input Field
-                        OutlinedTextField(
-                            value = localIncomeText,
-                            onValueChange = { input ->
-                                val clean = input.replace(",", ".")
-                                if (clean.isEmpty() || clean.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
-                                    localIncomeText = clean
-                                    viewModel.onChecklistIncomeInputChanged(clean)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Income Amount (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
-                            placeholder = { Text("0.00", color = TextMutedOnDark.copy(alpha = 0.5f)) },
-                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    keyboardController?.hide()
-                                    focusManager.clearFocus()
-                                    viewModel.onChecklistIncomeInputChanged(localIncomeText)
-                                }
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = ChecklistSurfaceVariant,
-                                unfocusedContainerColor = ChecklistSurfaceVariant,
-                                focusedBorderColor = IncomeGreen,
-                                unfocusedBorderColor = ChecklistBorder,
-                                focusedTextColor = TextPrimaryOnDark,
-                                unfocusedTextColor = TextPrimaryOnDark,
-                                cursorColor = IncomeGreen
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Calculated "REMAINING BALANCE" Summary Box
-                        val incomeAmount = CurrencyUtils.parseAmount(localIncomeText) ?: 0.0
-                        val remainingAfterUnpaid = incomeAmount - unpaidExpensesTotal
-
+                        // Calculated "REMAINING BALANCE" Summary Box (Moved ON TOP of Income Input Field!)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -409,6 +369,46 @@ fun BillChecklistScreen(
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Manual Income Input Field
+                        OutlinedTextField(
+                            value = localIncomeText,
+                            onValueChange = { input ->
+                                val clean = input.replace(",", ".")
+                                if (clean.isEmpty() || clean.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                                    localIncomeText = clean
+                                    viewModel.onChecklistIncomeInputChanged(clean)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Income Amount (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
+                            placeholder = { Text("0.00", color = TextMutedOnDark.copy(alpha = 0.5f)) },
+                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    keyboardController?.hide()
+                                    focusManager.clearFocus()
+                                    viewModel.onChecklistIncomeInputChanged(localIncomeText)
+                                }
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = ChecklistSurfaceVariant,
+                                unfocusedContainerColor = ChecklistSurfaceVariant,
+                                focusedBorderColor = IncomeGreen,
+                                unfocusedBorderColor = ChecklistBorder,
+                                focusedTextColor = TextPrimaryOnDark,
+                                unfocusedTextColor = TextPrimaryOnDark,
+                                cursorColor = IncomeGreen
+                            )
+                        )
                     }
                 }
             }
