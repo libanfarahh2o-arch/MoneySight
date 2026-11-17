@@ -34,6 +34,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
@@ -74,11 +75,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
+import com.moneysight.app.ui.theme.ExpenseSurface
 import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
 import com.moneysight.app.ui.theme.LocalMoneySightColors
+import com.moneysight.app.ui.theme.TextPrimaryOnDark
 import com.moneysight.app.util.CurrencyUtils
 import com.moneysight.app.viewmodel.AppScreen
 import com.moneysight.app.viewmodel.MoneySightViewModel
@@ -268,15 +272,15 @@ fun IfProjectionScreen(
                 }
             }
 
-            // 2. Outgoing Bills Box Section (Collapsible with Checkboxes)
+            // 2. "Your Expenses" Section (Collapsible with Checkboxes, matching Main Page style!)
             item(key = "outgoings_section") {
                 val includedCount = liveExpenses.count { includedExpensesMap[it.id] != false }
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    border = BorderStroke(1.5.dp, cardBorder)
+                    colors = CardDefaults.cardColors(containerColor = ExpenseSurface),
+                    border = BorderStroke(1.dp, ExpenseBorder)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -290,13 +294,26 @@ fun IfProjectionScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f)
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(ExpenseRoseContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ListAlt,
+                                        contentDescription = null,
+                                        tint = ExpenseRose,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "OUTGOINGS / LIVE BILLS",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    text = "Your Expenses",
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = ExpenseRose,
-                                    fontSize = 11.sp,
-                                    letterSpacing = 0.5.sp
+                                    color = TextPrimaryOnDark
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Box(
@@ -319,12 +336,12 @@ fun IfProjectionScreen(
                                 Text(
                                     text = if (isOutgoingsExpanded) "Hide" else "Show Bills",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = textSecondary,
+                                    color = ExpenseRose,
                                     fontSize = 11.sp
                                 )
                                 IconButton(
                                     onClick = { isOutgoingsExpanded = !isOutgoingsExpanded },
-                                    modifier = Modifier.size(28.dp)
+                                    modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (isOutgoingsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
