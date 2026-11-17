@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
@@ -410,8 +411,8 @@ fun BillChecklistScreen(
                     }
                 }
             }
-            // 1. Summary Header Banner
-            item {
+            // 1. "Your Expenses" Summary & Collapsible Checklist Header Card
+            item(key = "your_expenses_summary_card") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -421,17 +422,72 @@ fun BillChecklistScreen(
                     Column(
                         modifier = Modifier.padding(18.dp)
                     ) {
-                        Text(
-                            text = "BILL CHECKLIST SUMMARY",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = ChecklistPurpleLight.copy(alpha = 0.8f),
-                            letterSpacing = 0.8.sp
-                        )
+                        // Header Row: Title "Your Expenses", Total Count Badge, Expand/Collapse Chevron
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isSimulateListExpanded = !isSimulateListExpanded },
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(ChecklistPurpleContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ListAlt,
+                                        contentDescription = null,
+                                        tint = ChecklistPurpleLight,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "Your Expenses",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimaryOnDark
+                                )
+                                if (checklistExpenses.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(ChecklistPurpleContainer)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = "${checklistExpenses.size}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ChecklistPurpleLight
+                                        )
+                                    }
+                                }
+                            }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                            IconButton(
+                                onClick = { isSimulateListExpanded = !isSimulateListExpanded },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isSimulateListExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = if (isSimulateListExpanded) "Collapse Expenses" else "Expand Expenses",
+                                    tint = ChecklistPurpleLight
+                                )
+                            }
+                        }
 
-                        // Summary Statistics Cards Grid: Ticked Bills & Left to Tick
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Summary Statistics Cards Grid: TICKED & UNTICKED (Always visible!)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -534,80 +590,7 @@ fun BillChecklistScreen(
                 }
             }
 
-            // 2. Collapsible Simulate Bill Checklist Header
-            item(key = "simulate_list_header") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = ChecklistSurface),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistBorder))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { isSimulateListExpanded = !isSimulateListExpanded }
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(ChecklistPurpleContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.FactCheck,
-                                    contentDescription = null,
-                                    tint = ChecklistPurpleLight,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "Simulate Bill Checklist",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimaryOnDark
-                            )
-                            if (checklistExpenses.isNotEmpty()) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(ChecklistPurpleContainer)
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "${checklistExpenses.size}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = ChecklistPurpleLight
-                                    )
-                                }
-                            }
-                        }
-
-                        IconButton(
-                            onClick = { isSimulateListExpanded = !isSimulateListExpanded },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isSimulateListExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = if (isSimulateListExpanded) "Collapse Checklist" else "Expand Checklist",
-                                tint = ChecklistPurpleLight
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 3. Collapsible Filter Selector & Checklist Items
+            // 2. Collapsible Filter Selector & Checklist Items
             item(key = "animated_simulate_checklist_content") {
                 AnimatedVisibility(
                     visible = isSimulateListExpanded,
