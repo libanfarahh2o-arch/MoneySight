@@ -80,6 +80,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneysight.app.model.Expense
 import androidx.compose.ui.graphics.Color
 import com.moneysight.app.ui.theme.ChecklistBorder
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
+import androidx.compose.material.icons.filled.FactCheck
+import com.moneysight.app.ui.components.CalendarDayIcon
 import com.moneysight.app.ui.components.RealisticCirclePaidStamp
 import com.moneysight.app.ui.components.SimulateGraphDialog
 import com.moneysight.app.ui.theme.ChecklistBorder
@@ -88,18 +97,26 @@ import com.moneysight.app.ui.theme.ChecklistPurpleContainer
 import com.moneysight.app.ui.theme.ChecklistPurpleLight
 import com.moneysight.app.ui.theme.ChecklistPurplePrimary
 import com.moneysight.app.ui.theme.ChecklistSurface
-import com.moneysight.app.ui.theme.ChecklistSurfaceVariant
+import com.moneysight.app.ui.theme.EntryTeal
+import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
+import com.moneysight.app.ui.theme.ExpenseSurface
 import com.moneysight.app.ui.theme.IncomeBorder
 import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
 import com.moneysight.app.ui.theme.IncomeSurface
 import com.moneysight.app.ui.theme.OnChecklistPurple
+import com.moneysight.app.ui.theme.ChecklistSurfaceVariant
 import com.moneysight.app.ui.theme.TextMutedOnDark
 import com.moneysight.app.ui.theme.TextPrimaryOnDark
 import com.moneysight.app.ui.theme.TextSecondaryOnDark
+import com.moneysight.app.ui.theme.WarningAmber
+import com.moneysight.app.ui.theme.WarningRed
 import com.moneysight.app.util.CurrencyUtils
+import com.moneysight.app.util.DateUtils
+import com.moneysight.app.util.DueDateStatus
+import com.moneysight.app.util.ExpenseCategories
 import com.moneysight.app.viewmodel.AppScreen
 import com.moneysight.app.viewmodel.ChecklistFilter
 import com.moneysight.app.viewmodel.MoneySightViewModel
@@ -145,6 +162,8 @@ fun BillChecklistScreen(
     val totalLiveExpenses by viewModel.totalLiveExpenses.collectAsStateWithLifecycle()
     val showSimulateGraphDialog by viewModel.showSimulateGraphDialog.collectAsStateWithLifecycle()
     val showResetAllBillsDialog by viewModel.showResetAllBillsDialog.collectAsStateWithLifecycle()
+
+    var isSimulateListExpanded by remember { mutableStateOf(true) }
 
     // Map tracking expanded state for each group (collapsed by default)
     val expandedGroupsMap = remember { mutableStateMapOf<String, Boolean>() }
@@ -515,301 +534,395 @@ fun BillChecklistScreen(
                 }
             }
 
-            // 2. Filter Selector Chips & Grouping View Segmented Control
-            item {
-                Column(
+            // 2. Collapsible Simulate Bill Checklist Header
+            item(key = "simulate_list_header") {
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = ChecklistSurface),
+                    border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistBorder))
                 ) {
-                    // Filter Chips (Unpaid, Paid, All)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .clickable { isSimulateListExpanded = !isSimulateListExpanded }
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ChecklistFilter.entries.forEach { filter ->
-                            val isSelected = checklistFilter == filter
-                            val filterCount = when (filter) {
-                                ChecklistFilter.ALL -> totalExpensesCount
-                                ChecklistFilter.PAID_ONLY -> paidExpensesCount
-                                ChecklistFilter.UNPAID_ONLY -> unpaidExpensesCount
-                                ChecklistFilter.STAMPED_ONLY -> stampedExpensesCount
-                                ChecklistFilter.UNSTAMPED_ONLY -> unstampedExpensesCount
-                            }
-                            val chipLabel = "${filter.label} ($filterCount)"
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(if (isSelected) ChecklistPurplePrimary else ChecklistSurface)
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) ChecklistPurplePrimary else ChecklistBorder,
-                                        RoundedCornerShape(20.dp)
-                                    )
-                                    .clickable { viewModel.onChecklistFilterSelected(filter) }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = chipLabel,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) Color.White else TextPrimaryOnDark,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-
-                    // Combined View Mode Toggle Button Placed on the Right
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ChecklistPurplePrimary)
-                                .clickable { viewModel.toggleChecklistGroupedMode() }
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (isGroupedChecklistMode) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
-                                    contentDescription = if (isGroupedChecklistMode) "Grouped Folders" else "Flat List",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = if (isGroupedChecklistMode) "Grouped Folders" else "Flat List",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 3. Checklist Items
-            if (checklistExpenses.isEmpty()) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = ChecklistSurface),
-                        border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistBorder))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(28.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(56.dp)
+                                    .size(32.dp)
                                     .clip(CircleShape)
                                     .background(ChecklistPurpleContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.CheckCircle,
+                                    imageVector = Icons.AutoMirrored.Filled.FactCheck,
                                     contentDescription = null,
-                                    tint = ChecklistPurplePrimary,
-                                    modifier = Modifier.size(30.dp)
+                                    tint = ChecklistPurpleLight,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(14.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = when (checklistFilter) {
-                                    ChecklistFilter.UNPAID_ONLY -> "All bills ticked!"
-                                    ChecklistFilter.PAID_ONLY -> "No ticked bills yet."
-                                    ChecklistFilter.ALL -> "No bills recorded."
-                                    ChecklistFilter.STAMPED_ONLY -> "No stamped bills yet."
-                                    ChecklistFilter.UNSTAMPED_ONLY -> "No unstamped bills found."
-                                },
+                                text = "Simulate Bill Checklist",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimaryOnDark
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = when (checklistFilter) {
-                                    ChecklistFilter.UNPAID_ONLY -> "You have ticked all items in Simulate. Excellent job!"
-                                    ChecklistFilter.PAID_ONLY -> "Tick off unticked bills below to track them as ticked."
-                                    ChecklistFilter.ALL -> "Add expenses on the main screen to track them here."
-                                    ChecklistFilter.STAMPED_ONLY -> "Stamp bills on the main page to filter them here."
-                                    ChecklistFilter.UNSTAMPED_ONLY -> "All recorded bills have been stamped on the main page."
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondaryOnDark,
-                                textAlign = TextAlign.Center,
-                                fontSize = 13.sp
+                            if (checklistExpenses.isNotEmpty()) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(ChecklistPurpleContainer)
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "${checklistExpenses.size}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ChecklistPurpleLight
+                                    )
+                                }
+                            }
+                        }
+
+                        IconButton(
+                            onClick = { isSimulateListExpanded = !isSimulateListExpanded },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isSimulateListExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (isSimulateListExpanded) "Collapse Checklist" else "Expand Checklist",
+                                tint = ChecklistPurpleLight
                             )
                         }
                     }
                 }
-            } else if (isGroupedChecklistMode) {
-                // GROUPED VIEW: Distinct Master Group Folder Header Cards
-                val groupedExpenses = checklistExpenses.groupBy { it.groupId to it.groupName }
+            }
 
-                groupedExpenses.forEach { (groupKey, groupBills) ->
-                    val (groupId, groupName) = groupKey
-                    val isAllGroupPaid = groupBills.all { it.isPaid }
-                    val groupTotalAmount = groupBills.sumOf { it.amount }
-                    val isGroupExpanded = expandedGroupsMap[groupId] ?: false
-
-                    item(key = "group_header_$groupId") {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    expandedGroupsMap[groupId] = !isGroupExpanded
-                                },
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = ChecklistSurfaceVariant),
-                            border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistPurplePrimary.copy(alpha = 0.6f)))
+            // 3. Collapsible Filter Selector & Checklist Items
+            item(key = "animated_simulate_checklist_content") {
+                AnimatedVisibility(
+                    visible = isSimulateListExpanded,
+                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Filter Selector Chips & Grouping View Segmented Control
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            // Filter Chips (Unpaid, Paid, All)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    // GROUP MASTER CHECKBOX (Tick entire group together)
-                                    Checkbox(
-                                        checked = isAllGroupPaid,
-                                        onCheckedChange = {
-                                            viewModel.toggleGroupExpensesPaidStatus(groupId, !isAllGroupPaid)
-                                        },
-                                        colors = CheckboxDefaults.colors(
-                                            checkedColor = ChecklistPurplePrimary,
-                                            uncheckedColor = ExpenseRose,
-                                            checkmarkColor = ChecklistDarkBackground
-                                        )
-                                    )
+                                ChecklistFilter.entries.forEach { filter ->
+                                    val isSelected = checklistFilter == filter
+                                    val filterCount = when (filter) {
+                                        ChecklistFilter.ALL -> totalExpensesCount
+                                        ChecklistFilter.PAID_ONLY -> paidExpensesCount
+                                        ChecklistFilter.UNPAID_ONLY -> unpaidExpensesCount
+                                        ChecklistFilter.STAMPED_ONLY -> stampedExpensesCount
+                                        ChecklistFilter.UNSTAMPED_ONLY -> unstampedExpensesCount
+                                    }
+                                    val chipLabel = "${filter.label} ($filterCount)"
 
-                                    Spacer(modifier = Modifier.width(8.dp))
-
-                                    // Distinct Folder Icon Badge
                                     Box(
                                         modifier = Modifier
-                                            .size(32.dp)
+                                            .clip(RoundedCornerShape(20.dp))
+                                            .background(if (isSelected) ChecklistPurplePrimary else ChecklistSurface)
+                                            .border(
+                                                1.dp,
+                                                if (isSelected) ChecklistPurplePrimary else ChecklistBorder,
+                                                RoundedCornerShape(20.dp)
+                                            )
+                                            .clickable { viewModel.onChecklistFilterSelected(filter) }
+                                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = chipLabel,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSelected) Color.White else TextPrimaryOnDark,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Combined View Mode Toggle Button Placed on the Right
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(ChecklistPurplePrimary)
+                                        .clickable { viewModel.toggleChecklistGroupedMode() }
+                                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = if (isGroupedChecklistMode) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
+                                            contentDescription = if (isGroupedChecklistMode) "Grouped Folders" else "Flat List",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = if (isGroupedChecklistMode) "Grouped Folders" else "Flat List",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Checklist Items
+                        if (checklistExpenses.isEmpty()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = ChecklistSurface),
+                                border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistBorder))
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(28.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
                                             .clip(CircleShape)
                                             .background(ChecklistPurpleContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Folder,
+                                            imageVector = Icons.Default.CheckCircle,
                                             contentDescription = null,
                                             tint = ChecklistPurplePrimary,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(30.dp)
                                         )
                                     }
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    Text(
+                                        text = when (checklistFilter) {
+                                            ChecklistFilter.UNPAID_ONLY -> "All bills ticked!"
+                                            ChecklistFilter.PAID_ONLY -> "No ticked bills yet."
+                                            ChecklistFilter.ALL -> "No bills recorded."
+                                            ChecklistFilter.STAMPED_ONLY -> "No stamped bills yet."
+                                            ChecklistFilter.UNSTAMPED_ONLY -> "No unstamped bills found."
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimaryOnDark
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = when (checklistFilter) {
+                                            ChecklistFilter.UNPAID_ONLY -> "You have ticked all items in Simulate. Excellent job!"
+                                            ChecklistFilter.PAID_ONLY -> "Tick off unticked bills below to track them as ticked."
+                                            ChecklistFilter.ALL -> "Add expenses on the main screen to track them here."
+                                            ChecklistFilter.STAMPED_ONLY -> "Stamp bills on the main page to filter them here."
+                                            ChecklistFilter.UNSTAMPED_ONLY -> "All recorded bills have been stamped on the main page."
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TextSecondaryOnDark,
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                        } else if (isGroupedChecklistMode) {
+                            // GROUPED VIEW: Distinct Master Group Folder Header Cards
+                            val groupedExpenses = checklistExpenses.groupBy { it.groupId to it.groupName }
 
-                                    Spacer(modifier = Modifier.width(10.dp))
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                groupedExpenses.forEach { (groupKey, groupBills) ->
+                                    val (groupId, groupName) = groupKey
+                                    val isAllGroupPaid = groupBills.all { it.isPaid }
+                                    val groupTotalAmount = groupBills.sumOf { it.amount }
+                                    val isGroupExpanded = expandedGroupsMap[groupId] ?: false
 
-                                    val paidInGroup = groupBills.count { it.isPaid }
-                                    val stampedInGroup = groupBills.count { it.isStamped }
-                                    val totalInGroup = groupBills.size
-                                    val stampedText = if (stampedInGroup > 0) " • $stampedInGroup stamped" else ""
-                                    val groupSubtext = if (isAllGroupPaid) {
-                                        "All $totalInGroup ticked$stampedText • -${CurrencyUtils.formatPounds(groupTotalAmount)}"
-                                    } else {
-                                        "$paidInGroup of $totalInGroup ticked$stampedText • -${CurrencyUtils.formatPounds(groupTotalAmount)}"
-                                    }
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Card(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    expandedGroupsMap[groupId] = !isGroupExpanded
+                                                },
+                                            shape = RoundedCornerShape(18.dp),
+                                            colors = CardDefaults.cardColors(containerColor = ChecklistSurfaceVariant),
+                                            border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(ChecklistPurplePrimary.copy(alpha = 0.6f)))
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Checkbox(
+                                                        checked = isAllGroupPaid,
+                                                        onCheckedChange = {
+                                                            viewModel.toggleGroupExpensesPaidStatus(groupId, !isAllGroupPaid)
+                                                        },
+                                                        colors = CheckboxDefaults.colors(
+                                                            checkedColor = ChecklistPurplePrimary,
+                                                            uncheckedColor = ExpenseRose,
+                                                            checkmarkColor = ChecklistDarkBackground
+                                                        )
+                                                    )
 
-                                    Column {
-                                        Text(
-                                            text = groupName.ifBlank { "General" },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = ChecklistPurplePrimary
-                                        )
-                                        Text(
-                                            text = groupSubtext,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = TextSecondaryOnDark,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Medium
-                                        )
+                                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(32.dp)
+                                                            .clip(CircleShape)
+                                                            .background(ChecklistPurpleContainer),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Folder,
+                                                            contentDescription = null,
+                                                            tint = ChecklistPurplePrimary,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                    }
+
+                                                    Spacer(modifier = Modifier.width(10.dp))
+
+                                                    val paidInGroup = groupBills.count { it.isPaid }
+                                                    val stampedInGroup = groupBills.count { it.isStamped }
+                                                    val totalInGroup = groupBills.size
+                                                    val stampedText = if (stampedInGroup > 0) " • $stampedInGroup stamped" else ""
+                                                    val groupSubtext = if (isAllGroupPaid) {
+                                                        "All $totalInGroup ticked$stampedText • -${CurrencyUtils.formatPounds(groupTotalAmount)}"
+                                                    } else {
+                                                        "$paidInGroup of $totalInGroup ticked$stampedText • -${CurrencyUtils.formatPounds(groupTotalAmount)}"
+                                                    }
+
+                                                    Column {
+                                                        Text(
+                                                            text = groupName.ifBlank { "General" },
+                                                            style = MaterialTheme.typography.titleMedium,
+                                                            fontWeight = FontWeight.ExtraBold,
+                                                            color = ChecklistPurplePrimary
+                                                        )
+                                                        Text(
+                                                            text = groupSubtext,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = TextSecondaryOnDark,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = FontWeight.Medium
+                                                        )
+                                                    }
+                                                }
+
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .clip(RoundedCornerShape(8.dp))
+                                                            .background(if (isAllGroupPaid) ChecklistPurpleContainer else ExpenseRoseContainer)
+                                                            .clickable {
+                                                                viewModel.toggleGroupExpensesPaidStatus(groupId, !isAllGroupPaid)
+                                                            }
+                                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                                    ) {
+                                                        Text(
+                                                            text = if (isAllGroupPaid) "Untick Group" else "Tick Group",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = if (isAllGroupPaid) ChecklistPurpleLight else ExpenseRose,
+                                                            fontSize = 11.sp
+                                                        )
+                                                    }
+
+                                                    Spacer(modifier = Modifier.width(4.dp))
+
+                                                    IconButton(
+                                                        onClick = {
+                                                            expandedGroupsMap[groupId] = !isGroupExpanded
+                                                        },
+                                                        modifier = Modifier.size(32.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = if (isGroupExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                            contentDescription = if (isGroupExpanded) "Collapse Group" else "Expand Group",
+                                                            tint = ChecklistPurplePrimary
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (isGroupExpanded) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(start = 12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                groupBills.forEach { expense ->
+                                                    BillChecklistItem(
+                                                        expense = expense,
+                                                        onTogglePaid = { viewModel.toggleExpensePaidStatus(expense.id) }
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
-
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(if (isAllGroupPaid) ChecklistPurpleContainer else ExpenseRoseContainer)
-                                            .clickable {
-                                                viewModel.toggleGroupExpensesPaidStatus(groupId, !isAllGroupPaid)
-                                            }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isAllGroupPaid) "Untick Group" else "Tick Group",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isAllGroupPaid) ChecklistPurpleLight else ExpenseRose,
-                                            fontSize = 11.sp
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.width(4.dp))
-
-                                    IconButton(
-                                        onClick = {
-                                            expandedGroupsMap[groupId] = !isGroupExpanded
-                                        },
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isGroupExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                            contentDescription = if (isGroupExpanded) "Collapse Group" else "Expand Group",
-                                            tint = ChecklistPurplePrimary
-                                        )
-                                    }
+                            }
+                        } else {
+                            // FLAT LIST VIEW
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                checklistExpenses.forEach { expense ->
+                                    BillChecklistItem(
+                                        expense = expense,
+                                        onTogglePaid = { viewModel.toggleExpensePaidStatus(expense.id) }
+                                    )
                                 }
                             }
                         }
                     }
-
-                    if (isGroupExpanded) {
-                        items(
-                            items = groupBills,
-                            key = { it.id }
-                        ) { expense ->
-                            BillChecklistItem(
-                                expense = expense,
-                                onTogglePaid = { viewModel.toggleExpensePaidStatus(expense.id) },
-                                modifier = Modifier.padding(start = 16.dp)
-                            )
-                        }
-                    }
-                }
-            } else {
-                // FLAT LIST VIEW
-                items(
-                    items = checklistExpenses,
-                    key = { it.id }
-                ) { expense ->
-                    BillChecklistItem(
-                        expense = expense,
-                        onTogglePaid = { viewModel.toggleExpensePaidStatus(expense.id) }
-                    )
                 }
             }
 
