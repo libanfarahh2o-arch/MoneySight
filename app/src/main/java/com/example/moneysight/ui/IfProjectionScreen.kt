@@ -212,6 +212,125 @@ fun IfProjectionScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // 0. Projected Results Banner Card (At the Very Top, White Background like Remaining Balance)
+            item(key = "projection_results_banner") {
+                val isPositive = projectedNetBalance >= 0
+                val resultColor = if (isPositive) IncomeGreen else ExpenseRose
+                val resultBorderColor = if (isPositive) IncomeGreen.copy(alpha = 0.6f) else ExpenseRose.copy(alpha = 0.6f)
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.5.dp, resultBorderColor)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "PROJECTED RESULT ($multiplier MONTHS)",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = resultColor,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.8.sp
+                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (isPositive) IncomeGreenContainer else ExpenseRoseContainer)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "${multiplier}x Duration",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = resultColor,
+                                    fontSize = 10.5.sp
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Net Projected Profit Hero Number
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "NET PROJECTED PROFIT",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF64748B),
+                                fontSize = 11.sp,
+                                letterSpacing = 0.5.sp
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${if (isPositive) "+" else ""}${CurrencyUtils.formatPounds(projectedNetBalance)}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = resultColor,
+                                fontSize = 28.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Sub-totals: Money Made vs Money Paid
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Money Made (Income)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF64748B),
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "+${CurrencyUtils.formatPounds(projectedIncomeTotal)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = IncomeGreen,
+                                    fontSize = 15.sp
+                                )
+                            }
+
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "Money Paid (Outgoings)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF64748B),
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "-${CurrencyUtils.formatPounds(projectedOutgoingsTotal)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ExpenseRose,
+                                    fontSize = 15.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // 1. Income Box Banner
             item(key = "income_banner") {
                 Card(
@@ -625,96 +744,6 @@ fun IfProjectionScreen(
                                 cursorColor = primaryTeal
                             )
                         )
-                    }
-                }
-            }
-
-            // 4. Projection Results Banner
-            item(key = "projection_results_banner") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (projectedNetBalance >= 0) IncomeGreenContainer else ExpenseRoseContainer
-                    ),
-                    border = BorderStroke(
-                        1.5.dp,
-                        if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Text(
-                            text = "PROJECTED RESULT ($multiplier MONTHS)",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose,
-                            fontSize = 11.sp,
-                            letterSpacing = 0.8.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Money Made (Income)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = textSecondary,
-                                    fontSize = 11.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "+${CurrencyUtils.formatPounds(projectedIncomeTotal)}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = IncomeGreen,
-                                    fontSize = 17.sp
-                                )
-                            }
-
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "Money Paid (Outgoings)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = textSecondary,
-                                    fontSize = 11.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "-${CurrencyUtils.formatPounds(projectedOutgoingsTotal)}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = ExpenseRose,
-                                    fontSize = 17.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Net Projected Profit",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = textPrimary
-                            )
-                            Text(
-                                text = "${if (projectedNetBalance >= 0) "+" else ""}${CurrencyUtils.formatPounds(projectedNetBalance)}",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = if (projectedNetBalance >= 0) IncomeGreen else ExpenseRose,
-                                fontSize = 22.sp
-                            )
-                        }
                     }
                 }
             }
