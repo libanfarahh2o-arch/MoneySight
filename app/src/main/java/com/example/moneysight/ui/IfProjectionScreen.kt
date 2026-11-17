@@ -128,6 +128,7 @@ fun IfProjectionScreen(
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
     var isProjectedResultsExpanded by remember { mutableStateOf(true) }
+    var isCustomMultiplierVisible by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
     var showAnnualBillsDialog by remember { mutableStateOf(false) }
     var selectedBillForAnnualDetail by remember { mutableStateOf<Expense?>(null) }
@@ -390,16 +391,39 @@ fun IfProjectionScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                // Integrated Time Multiplier Duration Selector Section
-                                Text(
-                                    text = "TIME MULTIPLIER (DURATION)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF475569),
-                                    fontSize = 11.sp,
-                                    letterSpacing = 0.5.sp,
-                                    modifier = Modifier.align(Alignment.Start)
-                                )
+                                // Integrated Time Multiplier Duration Selector Section Header with Manual/Custom Button
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "TIME MULTIPLIER (DURATION)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF475569),
+                                        fontSize = 11.sp,
+                                        letterSpacing = 0.5.sp
+                                    )
+
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (isCustomMultiplierVisible) primaryTeal.copy(alpha = 0.15f) else Color(0xFFF1F5F9))
+                                            .border(1.dp, if (isCustomMultiplierVisible) primaryTeal else Color(0xFFE2E8F0), RoundedCornerShape(8.dp))
+                                            .clickable { isCustomMultiplierVisible = !isCustomMultiplierVisible }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = if (isCustomMultiplierVisible) "Hide Manual" else "Manual ✏️",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = primaryTeal,
+                                            fontSize = 10.5.sp
+                                        )
+                                    }
+                                }
 
                                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -479,33 +503,41 @@ fun IfProjectionScreen(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(10.dp))
+                                // Collapsible Custom Multiplier Input Field
+                                AnimatedVisibility(
+                                    visible = isCustomMultiplierVisible,
+                                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                                ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        Spacer(modifier = Modifier.height(10.dp))
 
-                                // Custom Multiplier Input Field
-                                OutlinedTextField(
-                                    value = multiplierInput,
-                                    onValueChange = { input ->
-                                        val clean = input.filter { it.isDigit() }
-                                        if (clean.length <= 3) {
-                                            multiplierInput = clean
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
-                                    placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = Color(0xFFF8FAFC),
-                                        unfocusedContainerColor = Color(0xFFF8FAFC),
-                                        focusedBorderColor = primaryTeal,
-                                        unfocusedBorderColor = Color(0xFFCBD5E1),
-                                        focusedTextColor = Color(0xFF0F172A),
-                                        unfocusedTextColor = Color(0xFF0F172A),
-                                        cursorColor = primaryTeal
-                                    )
-                                )
+                                        OutlinedTextField(
+                                            value = multiplierInput,
+                                            onValueChange = { input ->
+                                                val clean = input.filter { it.isDigit() }
+                                                if (clean.length <= 3) {
+                                                    multiplierInput = clean
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
+                                            placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            shape = RoundedCornerShape(14.dp),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedContainerColor = Color(0xFFF8FAFC),
+                                                unfocusedContainerColor = Color(0xFFF8FAFC),
+                                                focusedBorderColor = primaryTeal,
+                                                unfocusedBorderColor = Color(0xFFCBD5E1),
+                                                focusedTextColor = Color(0xFF0F172A),
+                                                unfocusedTextColor = Color(0xFF0F172A),
+                                                cursorColor = primaryTeal
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
