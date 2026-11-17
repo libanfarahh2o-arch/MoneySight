@@ -125,6 +125,7 @@ fun IfProjectionScreen(
     }
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
+    var isProjectedResultsExpanded by remember { mutableStateOf(true) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
     var showAnnualBillsDialog by remember { mutableStateOf(false) }
     var selectedBillForAnnualDetail by remember { mutableStateOf<Expense?>(null) }
@@ -259,7 +260,9 @@ fun IfProjectionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isProjectedResultsExpanded = !isProjectedResultsExpanded },
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -274,7 +277,7 @@ fun IfProjectionScreen(
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -306,14 +309,27 @@ fun IfProjectionScreen(
                                         fontSize = 10.5.sp
                                     )
                                 }
+
+                                IconButton(
+                                    onClick = { isProjectedResultsExpanded = !isProjectedResultsExpanded },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isProjectedResultsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (isProjectedResultsExpanded) "Collapse Projected Results" else "Expand Projected Results",
+                                        tint = resultColor
+                                    )
+                                }
                             }
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Net Projected Profit Hero Number
+                        // Net Projected Profit Hero Number (ALWAYS VISIBLE whether collapsed or expanded!)
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isProjectedResultsExpanded = !isProjectedResultsExpanded },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -334,139 +350,151 @@ fun IfProjectionScreen(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Sub-totals: Money Made vs Money Paid
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        // Collapsible Sub-totals & Multiplier Controls
+                        AnimatedVisibility(
+                            visible = isProjectedResultsExpanded,
+                            enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                            exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
                         ) {
-                            Column {
-                                Text(
-                                    text = "Money Made (Income)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF64748B),
-                                    fontSize = 11.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "+${CurrencyUtils.formatPounds(projectedIncomeTotal)}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = IncomeGreen,
-                                    fontSize = 15.sp
-                                )
-                            }
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Spacer(modifier = Modifier.height(14.dp))
 
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "Money Paid (Outgoings)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF64748B),
-                                    fontSize = 11.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "-${CurrencyUtils.formatPounds(projectedOutgoingsTotal)}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = ExpenseRose,
-                                    fontSize = 15.sp
-                                )
-                            }
-                        }
+                                // Sub-totals: Money Made vs Money Paid
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = "Money Made (Income)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF64748B),
+                                            fontSize = 11.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "+${CurrencyUtils.formatPounds(projectedIncomeTotal)}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = IncomeGreen,
+                                            fontSize = 15.sp
+                                        )
+                                    }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            text = "Money Paid (Outgoings)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF64748B),
+                                            fontSize = 11.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "-${CurrencyUtils.formatPounds(projectedOutgoingsTotal)}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ExpenseRose,
+                                            fontSize = 15.sp
+                                        )
+                                    }
+                                }
 
-                        // Divider Line
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(1.dp)
-                                .background(Color(0xFFE2E8F0))
-                        )
+                                Spacer(modifier = Modifier.height(16.dp))
 
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Integrated Time Multiplier Duration Selector Section
-                        Text(
-                            text = "TIME MULTIPLIER (DURATION)",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF475569),
-                            fontSize = 11.sp,
-                            letterSpacing = 0.5.sp,
-                            modifier = Modifier.align(Alignment.Start)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Duration Chips
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(
-                                "1" to "1 Month",
-                                "3" to "3 Months",
-                                "6" to "6 Months",
-                                "12" to "1 Year",
-                                "24" to "2 Years"
-                            ).forEach { (multVal, label) ->
-                                val isSelected = multiplierInput == multVal
+                                // Divider Line
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
-                                        .border(
-                                            1.dp,
-                                            if (isSelected) primaryTeal else Color(0xFFE2E8F0),
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { multiplierInput = multVal }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .fillMaxWidth()
+                                        .height(1.dp)
+                                        .background(Color(0xFFE2E8F0))
+                                )
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                // Integrated Time Multiplier Duration Selector Section
+                                Text(
+                                    text = "TIME MULTIPLIER (DURATION)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF475569),
+                                    fontSize = 11.sp,
+                                    letterSpacing = 0.5.sp,
+                                    modifier = Modifier.align(Alignment.Start)
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                // Duration Chips
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) Color.White else Color(0xFF334155),
-                                        fontSize = 12.sp
-                                    )
+                                    listOf(
+                                        "1" to "1 Month",
+                                        "3" to "3 Months",
+                                        "6" to "6 Months",
+                                        "12" to "1 Year",
+                                        "24" to "2 Years"
+                                    ).forEach { (multVal, label) ->
+                                        val isSelected = multiplierInput == multVal
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
+                                                .border(
+                                                    1.dp,
+                                                    if (isSelected) primaryTeal else Color(0xFFE2E8F0),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .clickable { multiplierInput = multVal }
+                                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isSelected) Color.White else Color(0xFF334155),
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                    }
                                 }
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                // Custom Multiplier Input Field
+                                OutlinedTextField(
+                                    value = multiplierInput,
+                                    onValueChange = { input ->
+                                        val clean = input.filter { it.isDigit() }
+                                        if (clean.length <= 3) {
+                                            multiplierInput = clean
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
+                                    placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = Color(0xFFF8FAFC),
+                                        unfocusedContainerColor = Color(0xFFF8FAFC),
+                                        focusedBorderColor = primaryTeal,
+                                        unfocusedBorderColor = Color(0xFFCBD5E1),
+                                        focusedTextColor = Color(0xFF0F172A),
+                                        unfocusedTextColor = Color(0xFF0F172A),
+                                        cursorColor = primaryTeal
+                                    )
+                                )
                             }
                         }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // Custom Multiplier Input Field
-                        OutlinedTextField(
-                            value = multiplierInput,
-                            onValueChange = { input ->
-                                val clean = input.filter { it.isDigit() }
-                                if (clean.length <= 3) {
-                                    multiplierInput = clean
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
-                            placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = Color(0xFFF8FAFC),
-                                unfocusedContainerColor = Color(0xFFF8FAFC),
-                                focusedBorderColor = primaryTeal,
-                                unfocusedBorderColor = Color(0xFFCBD5E1),
-                                focusedTextColor = Color(0xFF0F172A),
-                                unfocusedTextColor = Color(0xFF0F172A),
-                                cursorColor = primaryTeal
-                            )
-                        )
                     }
                 }
             }
