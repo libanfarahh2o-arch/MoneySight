@@ -286,51 +286,15 @@ fun IfProjectionScreen(
                                 letterSpacing = 0.8.sp
                             )
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            IconButton(
+                                onClick = { isProjectedResultsExpanded = !isProjectedResultsExpanded },
+                                modifier = Modifier.size(28.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(primaryTeal.copy(alpha = 0.15f))
-                                        .clickable { showAnnualBillsDialog = true }
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Text(
-                                        text = "Annual 📅",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = primaryTeal,
-                                        fontSize = 10.5.sp
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isPositive) IncomeGreenContainer else ExpenseRoseContainer)
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Text(
-                                        text = "${multiplier}x Duration",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = resultColor,
-                                        fontSize = 10.5.sp
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = { isProjectedResultsExpanded = !isProjectedResultsExpanded },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isProjectedResultsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (isProjectedResultsExpanded) "Collapse Projected Results" else "Expand Projected Results",
-                                        tint = resultColor
-                                    )
-                                }
+                                Icon(
+                                    imageVector = if (isProjectedResultsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = if (isProjectedResultsExpanded) "Collapse Projected Results" else "Expand Projected Results",
+                                    tint = resultColor
+                                )
                             }
                         }
 
