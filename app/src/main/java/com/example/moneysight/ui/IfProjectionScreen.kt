@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.moneysight.app.model.Expense
 import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
@@ -83,7 +85,9 @@ import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
 import com.moneysight.app.ui.theme.LocalMoneySightColors
 import com.moneysight.app.ui.theme.TextPrimaryOnDark
+import com.moneysight.app.ui.theme.TextSecondaryOnDark
 import com.moneysight.app.util.CurrencyUtils
+import com.moneysight.app.util.ExpenseCategories
 import com.moneysight.app.viewmodel.AppScreen
 import com.moneysight.app.viewmodel.MoneySightViewModel
 
@@ -122,6 +126,8 @@ fun IfProjectionScreen(
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
+    var showAnnualBillsDialog by remember { mutableStateOf(false) }
+    var selectedBillForAnnualDetail by remember { mutableStateOf<Expense?>(null) }
 
     val includedExpensesMap = remember(liveExpenses) {
         mutableStateMapOf<String, Boolean>().apply {
@@ -183,19 +189,41 @@ fun IfProjectionScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = {
-                            incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
-                            multiplierInput = "1"
-                            outgoingsSearchQuery = ""
-                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
-                        }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(end = 4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Reset IF Calculator",
-                            tint = primaryTeal
-                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(lightTealContainer)
+                                .clickable { showAnnualBillsDialog = true }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "Annual 📅",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = primaryTeal,
+                                fontSize = 11.5.sp
+                            )
+                        }
+
+                        IconButton(
+                            onClick = {
+                                incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
+                                multiplierInput = "1"
+                                outgoingsSearchQuery = ""
+                                liveExpenses.forEach { includedExpensesMap[it.id] = true }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Reset IF Calculator",
+                                tint = primaryTeal
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = tealBg)
@@ -244,19 +272,40 @@ fun IfProjectionScreen(
                                 letterSpacing = 0.8.sp
                             )
 
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isPositive) IncomeGreenContainer else ExpenseRoseContainer)
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(
-                                    text = "${multiplier}x Duration",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = resultColor,
-                                    fontSize = 10.5.sp
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(primaryTeal.copy(alpha = 0.15f))
+                                        .clickable { showAnnualBillsDialog = true }
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "Annual 📅",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = primaryTeal,
+                                        fontSize = 10.5.sp
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (isPositive) IncomeGreenContainer else ExpenseRoseContainer)
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "${multiplier}x Duration",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = resultColor,
+                                        fontSize = 10.5.sp
+                                    )
+                                }
                             }
                         }
 
@@ -753,4 +802,438 @@ fun IfProjectionScreen(
             }
         }
     }
+
+    // Annual Bills List Modal Dialog
+    if (showAnnualBillsDialog) {
+        AnnualBillsDialog(
+            liveExpenses = liveExpenses,
+            onSelectExpense = { selectedBillForAnnualDetail = it },
+            onDismiss = { showAnnualBillsDialog = false }
+        )
+    }
+
+    // Individual Bill Multi-Month Cost Simulator Pop-up Dialog
+    selectedBillForAnnualDetail?.let { selectedExpense ->
+        AnnualBillDetailDialog(
+            expense = selectedExpense,
+            onDismiss = { selectedBillForAnnualDetail = null }
+        )
+    }
+}
+
+/**
+ * Annual Bills List Selection Dialog.
+ */
+@Composable
+fun AnnualBillsDialog(
+    liveExpenses: List<Expense>,
+    onSelectExpense: (Expense) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF0A2A26),
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF114B44)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("📅", fontSize = 18.sp)
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "Annual Bills Calculator",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFF0FDF4),
+                        fontSize = 18.sp
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Select a bill to simulate multi-month cost progression",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFF99F6E4),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        },
+        text = {
+            if (liveExpenses.isEmpty()) {
+                Text(
+                    text = "No live bills recorded yet.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFF99F6E4),
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 320.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(liveExpenses, key = { it.id }) { expense ->
+                        val preset = ExpenseCategories.getPresetForCategory(expense.category)
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onDismiss()
+                                    onSelectExpense(expense)
+                                },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF06211E)),
+                            border = BorderStroke(1.dp, Color(0xFF14534C))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape)
+                                            .background(preset.color),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = ExpenseCategories.getCategoryIcon(preset.iconName),
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = expense.description,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFF0FDF4),
+                                            fontSize = 14.sp
+                                        )
+                                        Text(
+                                            text = "Group: ${expense.groupName}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF99F6E4),
+                                            fontSize = 11.sp
+                                        )
+                                    }
+                                }
+
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = "-${CurrencyUtils.formatPounds(expense.amount)}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseRose,
+                                        fontSize = 14.sp
+                                    )
+                                    Text(
+                                        text = "Tap to simulate →",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF2DD4BF),
+                                        fontSize = 10.5.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2DD4BF),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Close List", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
+}
+
+/**
+ * Individual Bill Multi-Month Cost Simulator Pop-up Dialog.
+ * Allows users to scroll left and right through different months to see how price changes over time.
+ */
+@Composable
+fun AnnualBillDetailDialog(
+    expense: Expense,
+    onDismiss: () -> Unit
+) {
+    var selectedMonths by remember { mutableStateOf(12) }
+
+    val totalCost = expense.amount * selectedMonths
+    val categoryPreset = ExpenseCategories.getPresetForCategory(expense.category)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF0A2A26),
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(categoryPreset.color),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = ExpenseCategories.getCategoryIcon(categoryPreset.iconName),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = expense.description,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFF0FDF4),
+                            fontSize = 18.sp
+                        )
+                        Text(
+                            text = "Group: ${expense.groupName} • -${CurrencyUtils.formatPounds(expense.amount)}/month",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF99F6E4),
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                // 1. Total Projected Cost Banner
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = ExpenseRoseContainer),
+                    border = BorderStroke(1.5.dp, ExpenseRose)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "TOTAL COST OVER $selectedMonths MONTHS",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = ExpenseRose,
+                            fontSize = 10.5.sp,
+                            letterSpacing = 0.8.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "-${CurrencyUtils.formatPounds(totalCost)}",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = ExpenseRose,
+                            fontSize = 26.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Monthly Rate: -${CurrencyUtils.formatPounds(expense.amount)} x $selectedMonths",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondaryOnDark,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+
+                // 2. Horizontal Scrollable Month Duration Selector Chips
+                Text(
+                    text = "SELECT DURATION (MONTHS)",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF2DD4BF),
+                    fontSize = 11.sp,
+                    letterSpacing = 0.5.sp
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(
+                        1 to "1 Month",
+                        2 to "2 Months",
+                        3 to "3 Months",
+                        6 to "6 Months",
+                        12 to "1 Year",
+                        18 to "1.5 Years",
+                        24 to "2 Years",
+                        36 to "3 Years",
+                        60 to "5 Years"
+                    ).forEach { (mVal, label) ->
+                        val isSelected = selectedMonths == mVal
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) Color(0xFF2DD4BF) else Color(0xFF06211E))
+                                .border(
+                                    1.dp,
+                                    if (isSelected) Color(0xFF2DD4BF) else Color(0xFF14534C),
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .clickable { selectedMonths = mVal }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else Color(0xFF99F6E4),
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+
+                // 3. Month Stepper Controls (- / + Buttons)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF06211E))
+                        .border(1.dp, Color(0xFF14534C), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Adjust Months:",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFF99F6E4),
+                        fontSize = 12.sp
+                    )
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { if (selectedMonths > 1) selectedMonths-- },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Text("-", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2DD4BF))
+                        }
+
+                        Text(
+                            text = "$selectedMonths Mos",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFF0FDF4),
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        )
+
+                        IconButton(
+                            onClick = { if (selectedMonths < 120) selectedMonths++ },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Text("+", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2DD4BF))
+                        }
+                    }
+                }
+
+                // 4. Horizontal Scrollable Month-by-Month Cost Progression Cards (Swipe Left / Right)
+                Text(
+                    text = "MONTH-BY-MONTH COST PROGRESSION (SWIPE LEFT/RIGHT)",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF2DD4BF),
+                    fontSize = 10.5.sp,
+                    letterSpacing = 0.5.sp
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    (1..selectedMonths).forEach { month ->
+                        val cumulativeCost = expense.amount * month
+
+                        Card(
+                            modifier = Modifier
+                                .width(110.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF06211E)),
+                            border = BorderStroke(
+                                if (month == selectedMonths) 1.5.dp else 1.dp,
+                                if (month == selectedMonths) ExpenseRose else Color(0xFF14534C)
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Month $month",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF99F6E4),
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "-${CurrencyUtils.formatPounds(cumulativeCost)}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = ExpenseRose,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2DD4BF),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Close Simulator", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
