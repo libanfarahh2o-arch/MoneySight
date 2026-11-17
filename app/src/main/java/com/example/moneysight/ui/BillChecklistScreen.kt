@@ -165,7 +165,7 @@ fun BillChecklistScreen(
     val showSimulateGraphDialog by viewModel.showSimulateGraphDialog.collectAsStateWithLifecycle()
     val showResetAllBillsDialog by viewModel.showResetAllBillsDialog.collectAsStateWithLifecycle()
 
-    var isSimulateListExpanded by remember { mutableStateOf(true) }
+    var isSimulateListExpanded by remember { mutableStateOf(false) }
 
     // Map tracking expanded state for each group (collapsed by default)
     val expandedGroupsMap = remember { mutableStateMapOf<String, Boolean>() }

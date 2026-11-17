@@ -127,7 +127,7 @@ fun IfProjectionScreen(
     }
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
-    var isProjectedResultsExpanded by remember { mutableStateOf(true) }
+    var isProjectedResultsExpanded by remember { mutableStateOf(false) }
     var isCustomMultiplierVisible by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
     var showAnnualBillsDialog by remember { mutableStateOf(false) }

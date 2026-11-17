@@ -154,7 +154,7 @@ fun MoneySightScreen(
     // Group Collapse / Expand States
     var isIncomeExpanded by remember { mutableStateOf(false) }
     var isEntryExpanded by remember { mutableStateOf(false) }
-    var isExpensesExpanded by remember { mutableStateOf(true) }
+    var isExpensesExpanded by remember { mutableStateOf(false) }
 
     // Prevent initial launch animation blink/glitch
     var isFirstLaunch by remember { mutableStateOf(true) }
