@@ -391,47 +391,22 @@ fun IfProjectionScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                // Integrated Time Multiplier Duration Selector Section Header with Manual/Custom Button
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "TIME MULTIPLIER (DURATION)",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF475569),
-                                        fontSize = 11.sp,
-                                        letterSpacing = 0.5.sp
-                                    )
-
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(if (isCustomMultiplierVisible) primaryTeal.copy(alpha = 0.15f) else Color(0xFFF1F5F9))
-                                            .border(1.dp, if (isCustomMultiplierVisible) primaryTeal else Color(0xFFE2E8F0), RoundedCornerShape(8.dp))
-                                            .clickable { isCustomMultiplierVisible = !isCustomMultiplierVisible }
-                                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = if (isCustomMultiplierVisible) "Hide Manual" else "Manual ✏️",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = primaryTeal,
-                                            fontSize = 10.5.sp
-                                        )
-                                    }
-                                }
+                                // Integrated Time Multiplier Duration Selector Section Header
+                                Text(
+                                    text = "TIME MULTIPLIER (DURATION)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF475569),
+                                    fontSize = 11.sp,
+                                    letterSpacing = 0.5.sp,
+                                    modifier = Modifier.align(Alignment.Start)
+                                )
 
                                 Spacer(modifier = Modifier.height(8.dp))
 
-                                // Row 1 Duration Chips: 1 Month, 3 Months, 6 Months, 9 Months
+                                // Row 1 (4 Equal-Sized Buttons): 1 Month, 3 Months, 6 Months, 9 Months
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState()),
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
@@ -443,6 +418,7 @@ fun IfProjectionScreen(
                                         val isSelected = multiplierInput == multVal
                                         Box(
                                             modifier = Modifier
+                                                .weight(1f)
                                                 .clip(RoundedCornerShape(12.dp))
                                                 .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
                                                 .border(
@@ -451,14 +427,17 @@ fun IfProjectionScreen(
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .clickable { multiplierInput = multVal }
-                                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                                .padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isSelected) Color.White else Color(0xFF334155),
-                                                fontSize = 11.5.sp
+                                                fontSize = 11.sp,
+                                                maxLines = 1,
+                                                textAlign = TextAlign.Center
                                             )
                                         }
                                     }
@@ -466,22 +445,20 @@ fun IfProjectionScreen(
 
                                 Spacer(modifier = Modifier.height(6.dp))
 
-                                // Row 2 Duration Chips: 1 Year, 2 Years, 3 Years, 4 Years
+                                // Row 2 (4 Equal-Sized Buttons): 1 Year, 2 Years, 3 Years, Manual ✏️
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState()),
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
                                         "12" to "1 Year",
                                         "24" to "2 Years",
-                                        "36" to "3 Years",
-                                        "48" to "4 Years"
+                                        "36" to "3 Years"
                                     ).forEach { (multVal, label) ->
                                         val isSelected = multiplierInput == multVal
                                         Box(
                                             modifier = Modifier
+                                                .weight(1f)
                                                 .clip(RoundedCornerShape(12.dp))
                                                 .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
                                                 .border(
@@ -490,16 +467,45 @@ fun IfProjectionScreen(
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .clickable { multiplierInput = multVal }
-                                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                                .padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isSelected) Color.White else Color(0xFF334155),
-                                                fontSize = 11.5.sp
+                                                fontSize = 11.sp,
+                                                maxLines = 1,
+                                                textAlign = TextAlign.Center
                                             )
                                         }
+                                    }
+
+                                    // 8th Button: Manual ✏️ (In line with Row 2, same size!)
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (isCustomMultiplierVisible) primaryTeal.copy(alpha = 0.15f) else Color(0xFFF1F5F9))
+                                            .border(
+                                                1.dp,
+                                                if (isCustomMultiplierVisible) primaryTeal else Color(0xFFE2E8F0),
+                                                RoundedCornerShape(12.dp)
+                                            )
+                                            .clickable { isCustomMultiplierVisible = !isCustomMultiplierVisible }
+                                            .padding(vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = if (isCustomMultiplierVisible) "Hide ✏️" else "Manual ✏️",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = primaryTeal,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 }
 
