@@ -45,7 +45,8 @@ enum class MainExpenseStampFilter {
 enum class AppScreen {
     MAIN,
     BILL_CHECKLIST,
-    IF_PROJECTION
+    IF_PROJECTION,
+    ANNUAL_CALCULATOR
 }
 
 data class CategoryBreakdownData(

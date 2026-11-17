@@ -12,8 +12,8 @@ android {
         applicationId = "com.moneysight.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 157
-        versionName = "15.7"
+        versionCode = 158
+        versionName = "15.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
