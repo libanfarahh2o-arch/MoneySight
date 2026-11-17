@@ -439,19 +439,18 @@ fun IfProjectionScreen(
 
                                 Spacer(modifier = Modifier.height(8.dp))
 
-                                // Duration Chips
+                                // Row 1 Duration Chips: 1 Month, 3 Months, 6 Months, 9 Months
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
                                         "1" to "1 Month",
                                         "3" to "3 Months",
                                         "6" to "6 Months",
-                                        "12" to "1 Year",
-                                        "24" to "2 Years"
+                                        "9" to "9 Months"
                                     ).forEach { (multVal, label) ->
                                         val isSelected = multiplierInput == multVal
                                         Box(
@@ -464,14 +463,53 @@ fun IfProjectionScreen(
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .clickable { multiplierInput = multVal }
-                                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                                .padding(horizontal = 10.dp, vertical = 7.dp)
                                         ) {
                                             Text(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isSelected) Color.White else Color(0xFF334155),
-                                                fontSize = 12.sp
+                                                fontSize = 11.5.sp
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                // Row 2 Duration Chips: 1 Year, 2 Years, 3 Years, 4 Years
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    listOf(
+                                        "12" to "1 Year",
+                                        "24" to "2 Years",
+                                        "36" to "3 Years",
+                                        "48" to "4 Years"
+                                    ).forEach { (multVal, label) ->
+                                        val isSelected = multiplierInput == multVal
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
+                                                .border(
+                                                    1.dp,
+                                                    if (isSelected) primaryTeal else Color(0xFFE2E8F0),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .clickable { multiplierInput = multVal }
+                                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isSelected) Color.White else Color(0xFF334155),
+                                                fontSize = 11.5.sp
                                             )
                                         }
                                     }
