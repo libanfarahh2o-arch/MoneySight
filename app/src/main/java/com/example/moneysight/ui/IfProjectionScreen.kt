@@ -212,7 +212,7 @@ fun IfProjectionScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 0. Projected Results Banner Card (At the Very Top, White Background like Remaining Balance)
+            // 0. Top Integrated Card: Projected Results & Time Multiplier Controls (White Background like Remaining Balance)
             item(key = "projection_results_banner") {
                 val isPositive = projectedNetBalance >= 0
                 val resultColor = if (isPositive) IncomeGreen else ExpenseRose
@@ -327,6 +327,97 @@ fun IfProjectionScreen(
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Divider Line
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(Color(0xFFE2E8F0))
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Integrated Time Multiplier Duration Selector Section
+                        Text(
+                            text = "TIME MULTIPLIER (DURATION)",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF475569),
+                            fontSize = 11.sp,
+                            letterSpacing = 0.5.sp,
+                            modifier = Modifier.align(Alignment.Start)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Duration Chips
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "1" to "1 Month",
+                                "3" to "3 Months",
+                                "6" to "6 Months",
+                                "12" to "1 Year",
+                                "24" to "2 Years"
+                            ).forEach { (multVal, label) ->
+                                val isSelected = multiplierInput == multVal
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) primaryTeal else Color(0xFFE2E8F0),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable { multiplierInput = multVal }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) Color.White else Color(0xFF334155),
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Custom Multiplier Input Field
+                        OutlinedTextField(
+                            value = multiplierInput,
+                            onValueChange = { input ->
+                                val clean = input.filter { it.isDigit() }
+                                if (clean.length <= 3) {
+                                    multiplierInput = clean
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
+                            placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = Color(0xFFF8FAFC),
+                                unfocusedContainerColor = Color(0xFFF8FAFC),
+                                focusedBorderColor = primaryTeal,
+                                unfocusedBorderColor = Color(0xFFCBD5E1),
+                                focusedTextColor = Color(0xFF0F172A),
+                                unfocusedTextColor = Color(0xFF0F172A),
+                                cursorColor = primaryTeal
+                            )
+                        )
                     }
                 }
             }
@@ -657,93 +748,6 @@ fun IfProjectionScreen(
                                 }
                             }
                         }
-                    }
-                }
-            }
-
-            // 3. Duration / Multiplier Selector
-            item(key = "multiplier_section") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    border = BorderStroke(1.5.dp, cardBorder)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "TIME MULTIPLIER (DURATION)",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = primaryTeal,
-                            fontSize = 11.sp,
-                            letterSpacing = 0.5.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(
-                                "1" to "1 Month",
-                                "3" to "3 Months",
-                                "6" to "6 Months",
-                                "12" to "1 Year",
-                                "24" to "2 Years"
-                            ).forEach { (multVal, label) ->
-                                val isSelected = multiplierInput == multVal
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isSelected) primaryTeal else innerBoxBg)
-                                        .border(
-                                            1.dp,
-                                            if (isSelected) primaryTeal else cardBorder,
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { multiplierInput = multVal }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) Color.White else textSecondary,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        OutlinedTextField(
-                            value = multiplierInput,
-                            onValueChange = { input ->
-                                val clean = input.filter { it.isDigit() }
-                                if (clean.length <= 3) {
-                                    multiplierInput = clean
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Custom Multiplier (Months)", color = textSecondary, fontSize = 12.sp) },
-                            placeholder = { Text("e.g. 5, 10, 18", color = textSecondary.copy(alpha = 0.5f)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = innerBoxBg,
-                                unfocusedContainerColor = innerBoxBg,
-                                focusedBorderColor = primaryTeal,
-                                unfocusedBorderColor = Color.Transparent,
-                                focusedTextColor = textPrimary,
-                                unfocusedTextColor = textPrimary,
-                                cursorColor = primaryTeal
-                            )
-                        )
                     }
                 }
             }
