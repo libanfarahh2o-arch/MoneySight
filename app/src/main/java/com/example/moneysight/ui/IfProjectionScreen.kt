@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +50,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -190,45 +192,54 @@ fun IfProjectionScreen(
                     }
                 },
                 actions = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.padding(end = 4.dp)
+                    IconButton(
+                        onClick = {
+                            incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
+                            multiplierInput = "1"
+                            outgoingsSearchQuery = ""
+                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
+                        }
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(lightTealContainer)
-                                .clickable { showAnnualBillsDialog = true }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = "Annual 📅",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = primaryTeal,
-                                fontSize = 11.5.sp
-                            )
-                        }
-
-                        IconButton(
-                            onClick = {
-                                incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
-                                multiplierInput = "1"
-                                outgoingsSearchQuery = ""
-                                liveExpenses.forEach { includedExpensesMap[it.id] = true }
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reset IF Calculator",
-                                tint = primaryTeal
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Reset IF Calculator",
+                            tint = primaryTeal
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = tealBg)
             )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { showAnnualBillsDialog = true },
+                containerColor = primaryTeal,
+                contentColor = Color.White,
+                shape = CircleShape,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(end = 4.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(lightTealContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "📅",
+                        fontSize = 15.sp
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Annual",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
         }
     ) { paddingValues ->
         LazyColumn(
