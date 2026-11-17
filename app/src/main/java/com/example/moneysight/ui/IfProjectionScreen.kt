@@ -674,7 +674,7 @@ fun IfProjectionScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        // Outgoings Search Input Bar
+                                        // Outgoings Search Input Bar (Soft Rose Styling matching Your Expenses Card)
                                         OutlinedTextField(
                                             value = outgoingsSearchQuery,
                                             onValueChange = { outgoingsSearchQuery = it },
@@ -682,7 +682,7 @@ fun IfProjectionScreen(
                                             placeholder = {
                                                 Text(
                                                     "Search outgoings by name or group...",
-                                                    color = textSecondary.copy(alpha = 0.5f),
+                                                    color = TextSecondaryOnDark.copy(alpha = 0.6f),
                                                     fontSize = 12.5.sp
                                                 )
                                             },
@@ -690,7 +690,7 @@ fun IfProjectionScreen(
                                                 Icon(
                                                     imageVector = Icons.Default.Search,
                                                     contentDescription = "Search Outgoings",
-                                                    tint = primaryTeal,
+                                                    tint = ExpenseRose,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             },
@@ -700,7 +700,7 @@ fun IfProjectionScreen(
                                                         Icon(
                                                             imageVector = Icons.Default.Close,
                                                             contentDescription = "Clear Search",
-                                                            tint = textSecondary,
+                                                            tint = TextSecondaryOnDark,
                                                             modifier = Modifier.size(16.dp)
                                                         )
                                                     }
@@ -709,13 +709,13 @@ fun IfProjectionScreen(
                                             singleLine = true,
                                             shape = RoundedCornerShape(12.dp),
                                             colors = OutlinedTextFieldDefaults.colors(
-                                                focusedContainerColor = innerBoxBg,
-                                                unfocusedContainerColor = innerBoxBg,
-                                                focusedBorderColor = primaryTeal,
-                                                unfocusedBorderColor = cardBorder,
-                                                focusedTextColor = textPrimary,
-                                                unfocusedTextColor = textPrimary,
-                                                cursorColor = primaryTeal
+                                                focusedContainerColor = ExpenseRoseContainer.copy(alpha = 0.45f),
+                                                unfocusedContainerColor = ExpenseRoseContainer.copy(alpha = 0.35f),
+                                                focusedBorderColor = ExpenseRose,
+                                                unfocusedBorderColor = ExpenseBorder,
+                                                focusedTextColor = TextPrimaryOnDark,
+                                                unfocusedTextColor = TextPrimaryOnDark,
+                                                cursorColor = ExpenseRose
                                             )
                                         )
 
@@ -728,15 +728,15 @@ fun IfProjectionScreen(
                                             Text(
                                                 text = "Tick box to include bill:",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = textSecondary,
+                                                color = TextSecondaryOnDark,
                                                 fontSize = 11.sp
                                             )
 
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(8.dp))
-                                                    .background(innerBoxBg)
-                                                    .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+                                                    .background(ExpenseRoseContainer.copy(alpha = 0.45f))
+                                                    .border(1.dp, ExpenseBorder, RoundedCornerShape(8.dp))
                                                     .clickable {
                                                         val target = !allSelected
                                                         filteredOutgoings.forEach { includedExpensesMap[it.id] = target }
@@ -748,7 +748,7 @@ fun IfProjectionScreen(
                                                     text = if (allSelected) "Deselect All" else "Select All",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = primaryTeal,
+                                                    color = ExpenseRose,
                                                     fontSize = 11.sp
                                                 )
                                             }
@@ -758,18 +758,21 @@ fun IfProjectionScreen(
                                             Text(
                                                 text = "No outgoings match '$outgoingsSearchQuery'",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = textSecondary,
+                                                color = TextSecondaryOnDark,
                                                 modifier = Modifier.padding(vertical = 8.dp)
                                             )
                                         } else {
                                             filteredOutgoings.forEach { expense ->
                                                 val isIncluded = includedExpensesMap[expense.id] ?: true
+                                                val boxBg = if (isIncluded) ExpenseRoseContainer.copy(alpha = 0.45f) else ExpenseRoseContainer.copy(alpha = 0.2f)
+                                                val boxBorderColor = if (isIncluded) ExpenseBorder else ExpenseBorder.copy(alpha = 0.5f)
 
                                                 Row(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .clip(RoundedCornerShape(12.dp))
-                                                        .background(innerBoxBg)
+                                                        .background(boxBg)
+                                                        .border(1.dp, boxBorderColor, RoundedCornerShape(12.dp))
                                                         .clickable {
                                                             includedExpensesMap[expense.id] = !isIncluded
                                                         }
@@ -787,8 +790,8 @@ fun IfProjectionScreen(
                                                                 includedExpensesMap[expense.id] = checked
                                                             },
                                                             colors = CheckboxDefaults.colors(
-                                                                checkedColor = primaryTeal,
-                                                                uncheckedColor = textSecondary
+                                                                checkedColor = ExpenseRose,
+                                                                uncheckedColor = TextSecondaryOnDark
                                                             )
                                                         )
                                                         Spacer(modifier = Modifier.width(6.dp))
@@ -797,7 +800,7 @@ fun IfProjectionScreen(
                                                                 text = expense.description,
                                                                 style = MaterialTheme.typography.titleMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = if (isIncluded) textPrimary else textSecondary.copy(alpha = 0.5f),
+                                                                color = if (isIncluded) TextPrimaryOnDark else TextSecondaryOnDark.copy(alpha = 0.5f),
                                                                 fontSize = 14.sp,
                                                                 maxLines = 1,
                                                                 overflow = TextOverflow.Ellipsis
@@ -805,7 +808,7 @@ fun IfProjectionScreen(
                                                             Text(
                                                                 text = "Group: ${expense.groupName}",
                                                                 style = MaterialTheme.typography.labelSmall,
-                                                                color = textSecondary,
+                                                                color = TextSecondaryOnDark,
                                                                 fontSize = 11.sp
                                                             )
                                                         }
