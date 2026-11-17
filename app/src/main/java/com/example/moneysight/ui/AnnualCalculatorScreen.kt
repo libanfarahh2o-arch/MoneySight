@@ -518,59 +518,6 @@ fun AnnualBillDetailDialog(
                         }
                     }
                 }
-
-                // 4. Horizontal Scrollable Month-by-Month Cost Progression Cards (Swipe Left / Right)
-                Text(
-                    text = "MONTH-BY-MONTH COST PROGRESSION (SWIPE LEFT/RIGHT)",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = primaryTeal,
-                    fontSize = 10.5.sp,
-                    letterSpacing = 0.5.sp
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    (1..selectedMonths).forEach { month ->
-                        val cumulativeCost = expense.amount * month
-
-                        Card(
-                            modifier = Modifier
-                                .width(110.dp)
-                                .clip(RoundedCornerShape(12.dp)),
-                            colors = CardDefaults.cardColors(containerColor = cardBoxBg),
-                            border = BorderStroke(
-                                if (month == selectedMonths) 1.5.dp else 1.dp,
-                                if (month == selectedMonths) ExpenseRose else boxBorder
-                            )
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Month $month",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = textSecondary,
-                                    fontSize = 11.sp
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "-${CurrencyUtils.formatPounds(cumulativeCost)}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = ExpenseRose,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-                }
             }
         },
         confirmButton = {
