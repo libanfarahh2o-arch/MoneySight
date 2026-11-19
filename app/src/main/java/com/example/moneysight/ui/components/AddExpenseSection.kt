@@ -1,5 +1,6 @@
 package com.moneysight.app.ui.components
 
+import com.moneysight.app.ui.GreenLooseCoinsGraphic
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -406,6 +407,14 @@ fun AddExpenseSection(
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF329883).copy(alpha = 0.6f),
                                         fontSize = 26.sp
+                                    )
+                                },
+                                leadingIcon = {
+                                    GreenLooseCoinsGraphic(
+                                        modifier = Modifier
+                                            .padding(start = 6.dp)
+                                            .size(28.dp),
+                                        color = Color(0xFF329883)
                                     )
                                 },
                                 prefix = {

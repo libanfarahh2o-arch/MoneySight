@@ -93,6 +93,7 @@ import com.moneysight.app.ui.components.ManageGroupsDialog
 import com.moneysight.app.ui.components.ManagePresetsDialog
 import com.moneysight.app.ui.components.OverbudgetWarningDialog
 import com.moneysight.app.ui.components.ResetAllStampsConfirmationDialog
+import com.moneysight.app.ui.components.SecondaryWatermarkBackground
 import com.moneysight.app.ui.components.SelectBillToEditDialog
 import com.moneysight.app.ui.components.SettingsDialog
 import com.moneysight.app.ui.components.SimulateGraphDialog
@@ -109,6 +110,7 @@ import com.moneysight.app.ui.theme.ForestDarkBackground
 import com.moneysight.app.ui.theme.ForestSurfaceVariant
 import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
+import com.moneysight.app.ui.theme.LocalMoneySightColors
 import com.moneysight.app.ui.theme.OnChecklistPurple
 import com.moneysight.app.ui.theme.OnEntryTeal
 import com.moneysight.app.ui.theme.TextPrimaryOnDark
@@ -247,9 +249,18 @@ fun MoneySightScreen(
         }
     }
 
+    val isSecondaryMode = activeListId != "current"
+    val isDark = LocalMoneySightColors.current.isDark
+
+    val containerBgColor = if (isSecondaryMode) {
+        if (isDark) Color(0xFF231E15) else Color(0xFFFDF8E7)
+    } else {
+        ForestDarkBackground
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = ForestDarkBackground,
+        containerColor = containerBgColor,
         floatingActionButton = {
             Row(
                 modifier = Modifier
@@ -327,27 +338,34 @@ fun MoneySightScreen(
             }
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                top = paddingValues.calculateTopPadding() + 16.dp,
-                end = 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 24.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // 1. GROUP 1: Balance Header & Income Section
-            item(key = "balance_header") {
-                BalanceHeader(
-                    remainingBalance = remainingBalance,
-                    totalIncome = totalIncome,
-                    incomeSourcesCount = incomeSources.size,
-                    isIncomeExpanded = isIncomeExpanded,
-                    onToggleIncomeExpand = { isIncomeExpanded = !isIncomeExpanded },
-                    onManageIncomeClicked = { viewModel.openIncomeDialog() }
-                )
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (isSecondaryMode) {
+                SecondaryWatermarkBackground(isDark = isDark)
             }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = paddingValues.calculateTopPadding() + 16.dp,
+                    end = 16.dp,
+                    bottom = paddingValues.calculateBottomPadding() + 24.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // 1. GROUP 1: Balance Header & Income Section
+                item(key = "balance_header") {
+                    BalanceHeader(
+                        remainingBalance = remainingBalance,
+                        totalIncome = totalIncome,
+                        incomeSourcesCount = incomeSources.size,
+                        isIncomeExpanded = isIncomeExpanded,
+                        isSecondaryMode = isSecondaryMode,
+                        secondaryListName = activeListName,
+                        onToggleIncomeExpand = { isIncomeExpanded = !isIncomeExpanded },
+                        onManageIncomeClicked = { viewModel.openIncomeDialog() }
+                    )
+                }
 
             // 2. GROUP 2: Add Expense Section with Group Selector
             item(key = "add_expense_section") {
@@ -883,6 +901,7 @@ fun MoneySightScreen(
             }
         }
     }
+}
 
     // DIALOGS
 

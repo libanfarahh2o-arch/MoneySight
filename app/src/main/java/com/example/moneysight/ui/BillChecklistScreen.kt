@@ -2,11 +2,18 @@ package com.moneysight.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
@@ -37,6 +44,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -166,6 +175,7 @@ fun BillChecklistScreen(
     val showResetAllBillsDialog by viewModel.showResetAllBillsDialog.collectAsStateWithLifecycle()
 
     var isSimulateListExpanded by remember { mutableStateOf(false) }
+    var showSimulateInfoDialog by remember { mutableStateOf(false) }
 
     // Map tracking expanded state for each group (collapsed by default)
     val expandedGroupsMap = remember { mutableStateMapOf<String, Boolean>() }
@@ -239,11 +249,11 @@ fun BillChecklistScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.openSimulateGraphDialog() }) {
+                    IconButton(onClick = { showSimulateInfoDialog = true }) {
                         Icon(
-                            imageVector = Icons.Default.PieChart,
-                            contentDescription = "Where Your Money Goes Graph",
-                            tint = Color(0xFF6C5CE7)
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "How Simulate Works Info",
+                            tint = ChecklistPurpleLight
                         )
                     }
                     IconButton(onClick = { viewModel.openResetAllBillsDialog() }) {
@@ -320,17 +330,14 @@ fun BillChecklistScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Calculated "REMAINING BALANCE" Summary Box (Moved ON TOP of Income Input Field!)
+                        // Calculated "REMAINING BALANCE" Summary Box (Pure White Background Always!)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    if (remainingAfterUnpaid >= 0) IncomeGreenContainer.copy(alpha = 0.35f)
-                                    else ExpenseRoseContainer.copy(alpha = 0.4f)
-                                )
+                                .background(Color.White)
                                 .border(
-                                    1.dp,
+                                    1.5.dp,
                                     if (remainingAfterUnpaid >= 0) IncomeGreen.copy(alpha = 0.6f)
                                     else ExpenseRose.copy(alpha = 0.6f),
                                     RoundedCornerShape(14.dp)
@@ -372,7 +379,7 @@ fun BillChecklistScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Manual Income Input Field
+                        // Manual Income Input Field (With Green Coins Badge!)
                         OutlinedTextField(
                             value = localIncomeText,
                             onValueChange = { input ->
@@ -385,6 +392,14 @@ fun BillChecklistScreen(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Income Amount (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
                             placeholder = { Text("0.00", color = TextMutedOnDark.copy(alpha = 0.5f)) },
+                            leadingIcon = {
+                                GreenLooseCoinsGraphic(
+                                    modifier = Modifier
+                                        .padding(start = 8.dp)
+                                        .size(30.dp),
+                                    color = IncomeGreen
+                                )
+                            },
                             prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(
@@ -398,7 +413,7 @@ fun BillChecklistScreen(
                                     viewModel.onChecklistIncomeInputChanged(localIncomeText)
                                 }
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = ChecklistSurfaceVariant,
                                 unfocusedContainerColor = ChecklistSurfaceVariant,
@@ -979,6 +994,115 @@ fun BillChecklistScreen(
             onDismiss = { viewModel.dismissSimulateGraphDialog() }
         )
     }
+
+    // Pop-up dialog explaining How Simulate Works
+    if (showSimulateInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showSimulateInfoDialog = false },
+            containerColor = ChecklistSurface,
+            shape = RoundedCornerShape(22.dp),
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(ChecklistPurpleContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = ChecklistPurpleLight,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "How Simulate Works 💡",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimaryOnDark,
+                        fontSize = 18.sp
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Simulate helps you plan your payday and see how much money you have left after paying your bills.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondaryOnDark,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(ChecklistPurpleContainer.copy(alpha = 0.5f))
+                            .padding(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("1️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Payday & Available Income: Enter your payday amount at the top to calculate your remaining balance in real time.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("2️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Default Ticked Bills: Bills stamped on the main screen start ticked (paid) by default.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("3️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Interactive Ticking: Tap any bill or group checkbox to tick/untick it and see your remaining balance update.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("4️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Reset Checklist: Press the top-right refresh button (↻) to reset all bills back to their default state.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showSimulateInfoDialog = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChecklistPurplePrimary,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Got It!", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -1054,6 +1178,171 @@ fun BillChecklistItem(
                 ) {
                     RealisticCirclePaidStamp()
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Graphic rendering a pile & stack of 3D green loose coins with milled edge ridges matching the requested design.
+ */
+@Composable
+fun GreenLooseCoinsGraphic(
+    modifier: Modifier = Modifier,
+    color: Color = IncomeGreen
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val mainGreen = color
+        val faceGreen = Color(0xFF4ADE80)
+        val rimGreen = Color(0xFF22C55E)
+        val strokeW = 1.8.dp.toPx()
+
+        // 1. TALL STACK (BACK RIGHT)
+        val rightStackX = w * 0.36f
+        val rightStackY = h * 0.08f
+        val rightStackW = w * 0.54f
+        val rightStackH = h * 0.22f
+
+        // Bottom Layer of Right Stack
+        drawOval(
+            color = rimGreen,
+            topLeft = Offset(rightStackX, rightStackY + h * 0.16f),
+            size = Size(rightStackW, rightStackH)
+        )
+        drawOval(
+            color = mainGreen,
+            topLeft = Offset(rightStackX, rightStackY + h * 0.16f),
+            size = Size(rightStackW, rightStackH),
+            style = Stroke(width = strokeW)
+        )
+
+        // Middle Layer of Right Stack
+        drawOval(
+            color = rimGreen,
+            topLeft = Offset(rightStackX, rightStackY + h * 0.08f),
+            size = Size(rightStackW, rightStackH)
+        )
+        drawOval(
+            color = mainGreen,
+            topLeft = Offset(rightStackX, rightStackY + h * 0.08f),
+            size = Size(rightStackW, rightStackH),
+            style = Stroke(width = strokeW)
+        )
+
+        // Top Layer of Right Stack
+        drawOval(
+            color = faceGreen,
+            topLeft = Offset(rightStackX, rightStackY),
+            size = Size(rightStackW, rightStackH)
+        )
+        drawOval(
+            color = mainGreen,
+            topLeft = Offset(rightStackX, rightStackY),
+            size = Size(rightStackW, rightStackH),
+            style = Stroke(width = strokeW)
+        )
+        // Milled ridges on right stack
+        for (r in 1..4) {
+            val rx = rightStackX + (r * rightStackW / 5f)
+            drawLine(
+                color = mainGreen,
+                start = Offset(rx, rightStackY + rightStackH * 0.45f),
+                end = Offset(rx, rightStackY + rightStackH * 0.92f),
+                strokeWidth = strokeW
+            )
+        }
+
+        // 2. SHORT STACK (BOTTOM LEFT)
+        val leftStackX = w * 0.02f
+        val leftStackY = h * 0.46f
+        val leftStackW = w * 0.52f
+        val leftStackH = h * 0.22f
+
+        // Bottom coin of left stack
+        drawOval(
+            color = rimGreen,
+            topLeft = Offset(leftStackX, leftStackY + h * 0.14f),
+            size = Size(leftStackW, leftStackH)
+        )
+        drawOval(
+            color = mainGreen,
+            topLeft = Offset(leftStackX, leftStackY + h * 0.14f),
+            size = Size(leftStackW, leftStackH),
+            style = Stroke(width = strokeW)
+        )
+
+        // Top coin of left stack
+        drawOval(
+            color = faceGreen,
+            topLeft = Offset(leftStackX, leftStackY),
+            size = Size(leftStackW, leftStackH)
+        )
+        drawOval(
+            color = mainGreen,
+            topLeft = Offset(leftStackX, leftStackY),
+            size = Size(leftStackW, leftStackH),
+            style = Stroke(width = strokeW)
+        )
+        // Milled ridges on left stack
+        for (r in 1..4) {
+            val lx = leftStackX + (r * leftStackW / 5f)
+            drawLine(
+                color = mainGreen,
+                start = Offset(lx, leftStackY + leftStackH * 0.45f),
+                end = Offset(lx, leftStackY + leftStackH * 0.92f),
+                strokeWidth = strokeW
+            )
+        }
+
+        // 3. TILTED LOOSE COIN (FRONT RIGHT)
+        withTransform({
+            rotate(degrees = -32f, pivot = Offset(w * 0.72f, h * 0.68f))
+        }) {
+            val tiltX = w * 0.46f
+            val tiltY = h * 0.46f
+            val tiltW = w * 0.46f
+            val tiltH = h * 0.34f
+
+            drawOval(
+                color = faceGreen,
+                topLeft = Offset(tiltX, tiltY),
+                size = Size(tiltW, tiltH)
+            )
+            drawOval(
+                color = mainGreen,
+                topLeft = Offset(tiltX, tiltY),
+                size = Size(tiltW, tiltH),
+                style = Stroke(width = strokeW)
+            )
+
+            // 3D Rim thickness with milled ridges
+            drawArc(
+                color = rimGreen,
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(tiltX, tiltY + tiltH * 0.22f),
+                size = Size(tiltW, tiltH * 0.8f)
+            )
+            drawArc(
+                color = mainGreen,
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(tiltX, tiltY + tiltH * 0.22f),
+                size = Size(tiltW, tiltH * 0.8f),
+                style = Stroke(width = strokeW)
+            )
+            for (r in 1..5) {
+                val tx = tiltX + (r * tiltW / 6f)
+                drawLine(
+                    color = mainGreen,
+                    start = Offset(tx, tiltY + tiltH * 0.45f),
+                    end = Offset(tx, tiltY + tiltH * 0.85f),
+                    strokeWidth = strokeW
+                )
             }
         }
     }

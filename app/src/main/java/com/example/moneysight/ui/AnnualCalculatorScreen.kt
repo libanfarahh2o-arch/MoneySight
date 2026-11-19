@@ -112,7 +112,7 @@ fun AnnualCalculatorScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "Annual Bills Calculator",
+                                text = "Projection Bills Calculator",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = textPrimary
@@ -282,21 +282,6 @@ fun AnnualCalculatorScreen(
                                     color = ExpenseRose,
                                     fontSize = 15.sp
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(lightTealContainer)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "Simulate →",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = primaryTeal,
-                                        fontSize = 10.5.sp
-                                    )
-                                }
                             }
                         }
                     }
@@ -312,6 +297,25 @@ fun AnnualCalculatorScreen(
             onDismiss = { selectedBillForDetail = null }
         )
     }
+}
+
+private fun calculateLastPaymentDate(selectedMonths: Int, dueDateStr: String): String {
+    val monthsToAdd = (selectedMonths - 1).coerceAtLeast(0)
+    val calendar = java.util.Calendar.getInstance()
+
+    val dayOfMonth = dueDateStr.toIntOrNull()
+    val hasSpecificDay = dayOfMonth != null && dayOfMonth in 1..31
+
+    if (hasSpecificDay && dayOfMonth != null) {
+        val maxDayInMonth = calendar.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+        calendar.set(java.util.Calendar.DAY_OF_MONTH, dayOfMonth.coerceAtMost(maxDayInMonth))
+    }
+
+    calendar.add(java.util.Calendar.MONTH, monthsToAdd)
+
+    val pattern = if (hasSpecificDay) "d MMM yyyy" else "MMMM yyyy"
+    val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.ENGLISH)
+    return sdf.format(calendar.time)
 }
 
 /**
@@ -332,7 +336,7 @@ fun AnnualBillDetailDialog(
     val textPrimary = if (isDark) Color(0xFFF0FDF4) else Color(0xFF0F172A)
     val textSecondary = if (isDark) Color(0xFF99F6E4) else Color(0xFF475569)
 
-    var selectedMonths by remember { mutableStateOf(12) }
+    var selectedMonths by remember { mutableStateOf(1) }
 
     val totalCost = expense.amount * selectedMonths
     val categoryPreset = ExpenseCategories.getPresetForCategory(expense.category)
@@ -415,17 +419,22 @@ fun AnnualBillDetailDialog(
                             color = ExpenseRose,
                             fontSize = 26.sp
                         )
+                        val lastPaymentDate = remember(selectedMonths, expense.dueDate) {
+                            calculateLastPaymentDate(selectedMonths, expense.dueDate)
+                        }
+
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Monthly Rate: -${CurrencyUtils.formatPounds(expense.amount)} x $selectedMonths",
+                            text = "Last Payment Date: $lastPaymentDate",
                             style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
                             color = textSecondary,
-                            fontSize = 11.sp
+                            fontSize = 11.5.sp
                         )
                     }
                 }
 
-                // 2. Horizontal Scrollable Month Duration Selector Chips
+                // 2. Duration Selector Section Header
                 Text(
                     text = "SELECT DURATION (MONTHS)",
                     style = MaterialTheme.typography.labelSmall,
@@ -435,42 +444,81 @@ fun AnnualBillDetailDialog(
                     letterSpacing = 0.5.sp
                 )
 
+                // Row 1 Duration Chips (5 Equal-Sized Buttons): 1m, 2m, 3m, 6m, 9m
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     listOf(
-                        1 to "1 Month",
-                        2 to "2 Months",
-                        3 to "3 Months",
-                        6 to "6 Months",
-                        12 to "1 Year",
-                        18 to "1.5 Years",
-                        24 to "2 Years",
-                        36 to "3 Years",
-                        60 to "5 Years"
+                        1 to "1m",
+                        2 to "2m",
+                        3 to "3m",
+                        6 to "6m",
+                        9 to "9m"
                     ).forEach { (mVal, label) ->
                         val isSelected = selectedMonths == mVal
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSelected) primaryTeal else cardBoxBg)
                                 .border(
                                     1.dp,
                                     if (isSelected) primaryTeal else boxBorder,
-                                    RoundedCornerShape(12.dp)
+                                    RoundedCornerShape(10.dp)
                                 )
                                 .clickable { selectedMonths = mVal }
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .padding(vertical = 7.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isSelected) Color.White else textSecondary,
-                                fontSize = 12.sp
+                                fontSize = 11.5.sp,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                // Row 2 Duration Chips (5 Equal-Sized Buttons): 1y, 2y, 3y, 4y, 5y
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    listOf(
+                        12 to "1y",
+                        24 to "2y",
+                        36 to "3y",
+                        48 to "4y",
+                        60 to "5y"
+                    ).forEach { (mVal, label) ->
+                        val isSelected = selectedMonths == mVal
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isSelected) primaryTeal else cardBoxBg)
+                                .border(
+                                    1.dp,
+                                    if (isSelected) primaryTeal else boxBorder,
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .clickable { selectedMonths = mVal }
+                                .padding(vertical = 7.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else textSecondary,
+                                fontSize = 11.5.sp,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -503,7 +551,7 @@ fun AnnualBillDetailDialog(
                         }
 
                         Text(
-                            text = "$selectedMonths Mos",
+                            text = if (selectedMonths == 1) "1 Month" else "$selectedMonths Months",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = textPrimary,

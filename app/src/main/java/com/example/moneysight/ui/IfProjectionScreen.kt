@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -79,10 +80,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneysight.app.model.Expense
+import com.moneysight.app.ui.GreenLooseCoinsGraphic
 import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
 import com.moneysight.app.ui.theme.ExpenseSurface
+import com.moneysight.app.ui.theme.ForestSurface
 import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
 import com.moneysight.app.ui.theme.LocalMoneySightColors
@@ -129,6 +132,7 @@ fun IfProjectionScreen(
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
     var isProjectedResultsExpanded by remember { mutableStateOf(false) }
     var isCustomMultiplierVisible by remember { mutableStateOf(false) }
+    var showIfInfoDialog by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
     var showAnnualBillsDialog by remember { mutableStateOf(false) }
     var selectedBillForAnnualDetail by remember { mutableStateOf<Expense?>(null) }
@@ -193,6 +197,13 @@ fun IfProjectionScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showIfInfoDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "How IF Projection Works Info",
+                            tint = primaryTeal
+                        )
+                    }
                     IconButton(
                         onClick = {
                             incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
@@ -235,7 +246,7 @@ fun IfProjectionScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Annual",
+                    text = "Projection",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = Color.White
@@ -253,17 +264,18 @@ fun IfProjectionScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 0. Top Integrated Card: Projected Results & Time Multiplier Controls (White Background like Remaining Balance)
+            // 0. Top Integrated Card: Projected Results & Time Multiplier Controls (Lighter Cyan/Blue Card, Pure White Inner Remaining Balance Box)
             item(key = "projection_results_banner") {
                 val isPositive = projectedNetBalance >= 0
                 val resultColor = if (isPositive) IncomeGreen else ExpenseRose
                 val resultBorderColor = if (isPositive) IncomeGreen.copy(alpha = 0.6f) else ExpenseRose.copy(alpha = 0.6f)
+                val projectedResultCardBg = if (isDark) Color(0xFF0C3833) else Color(0xFFCCFBF1)
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.5.dp, resultBorderColor)
+                    colors = CardDefaults.cardColors(containerColor = projectedResultCardBg),
+                    border = BorderStroke(1.5.dp, cardBorder)
                 ) {
                     Column(
                         modifier = Modifier
@@ -301,29 +313,38 @@ fun IfProjectionScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Net Projected Profit Hero Number (ALWAYS VISIBLE whether collapsed or expanded!)
-                        Column(
+                        // Net Projected Profit Hero Number Box (Pure White Background!)
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { isProjectedResultsExpanded = !isProjectedResultsExpanded },
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White)
+                                .border(1.5.dp, resultBorderColor.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                                .clickable { isProjectedResultsExpanded = !isProjectedResultsExpanded }
+                                .padding(vertical = 14.dp, horizontal = 16.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "NET PROJECTED PROFIT",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF64748B),
-                                fontSize = 11.sp,
-                                letterSpacing = 0.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "${if (isPositive) "+" else ""}${CurrencyUtils.formatPounds(projectedNetBalance)}",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = resultColor,
-                                fontSize = 28.sp
-                            )
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "REMAINING BALANCE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF64748B),
+                                    fontSize = 11.sp,
+                                    letterSpacing = 0.5.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "${if (isPositive) "+" else ""}${CurrencyUtils.formatPounds(projectedNetBalance)}",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = resultColor,
+                                    fontSize = 28.sp
+                                )
+                            }
                         }
 
                         // Collapsible Sub-totals & Multiplier Controls
@@ -592,7 +613,15 @@ fun IfProjectionScreen(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text("0.00", color = textSecondary.copy(alpha = 0.5f)) },
-                            prefix = { Text("£", fontWeight = FontWeight.Bold, color = IncomeGreen, fontSize = 18.sp) },
+                            leadingIcon = {
+                                GreenLooseCoinsGraphic(
+                                    modifier = Modifier
+                                        .padding(start = 8.dp)
+                                        .size(28.dp),
+                                    color = IncomeGreen
+                                )
+                            },
+                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             shape = RoundedCornerShape(14.dp),
@@ -883,6 +912,120 @@ fun IfProjectionScreen(
                 }
             }
         }
+    }
+
+    // Pop-up dialog explaining How IF Projection Works
+    if (showIfInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showIfInfoDialog = false },
+            containerColor = if (isDark) Color(0xFF0A2A26) else Color(0xFFFFFFFF),
+            shape = RoundedCornerShape(22.dp),
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(lightTealContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("⚡", fontSize = 18.sp)
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "How IF Projection Works ⚡",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimary,
+                        fontSize = 18.sp
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "IF Projection calculates your long-term financial growth by multiplying your payday income and live outgoings over any period of time.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isDark) Color(0xFF06211E) else Color(0xFFF0FDFA))
+                            .border(1.dp, if (isDark) Color(0xFF14534C) else Color(0xFFCCFBF1), RoundedCornerShape(14.dp))
+                            .padding(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("1️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Payday Income: Enter your period income at the top as the base for your projection.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = textPrimary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("2️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Your Expenses: Tick or untick live bills to include or exclude them. Use Select All / Deselect All or Search to filter quickly.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = textPrimary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("3️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Time Multiplier: Select a duration (1 Month to 4 Years) or tap Manual ✏️ to enter any custom number of months.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = textPrimary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("4️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Net Projected Profit: The top white hero card calculates your total profit, money made, and money paid over your selected duration.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = textPrimary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("5️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Projection Calculator: Tap Projection 📅 floating button to simulate multi-month cost progression for individual bills.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = textPrimary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showIfInfoDialog = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = primaryTeal,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Got It!", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 }
 
