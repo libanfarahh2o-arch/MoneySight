@@ -82,6 +82,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneysight.app.ui.components.AddExpenseSection
 import com.moneysight.app.ui.components.BalanceHeader
 import com.moneysight.app.ui.components.BillCalendarDialog
+import com.moneysight.app.ui.components.BubbleFloatingActionButton
 import com.moneysight.app.ui.components.DeleteConfirmationDialog
 import com.moneysight.app.ui.components.DeleteGroupConfirmationDialog
 import com.moneysight.app.ui.components.DeleteIncomeConfirmationDialog
@@ -272,79 +273,46 @@ fun MoneySightScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = containerBgColor,
         floatingActionButton = {
-            Row(
+            val isLiveList = activeListId == "current"
+            val isStampActiveOnLive = isStampModeActive && isLiveList
+
+            Column(
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(horizontal = 12.dp)
-                    .offset(y = 28.dp),
-                horizontalArrangement = Arrangement.spacedBy(1.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(bottom = 16.dp, end = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.End
             ) {
-                // Left Half: Simulate Button (Curve on left, straight on right)
-                Button(
-                    onClick = { viewModel.navigateTo(AppScreen.BILL_CHECKLIST) },
-                    modifier = Modifier.height(52.dp),
-                    shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 4.dp, bottomEnd = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF8E7CC3),
-                        contentColor = Color.White
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF7565A8)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.FactCheck,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Simulate",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = Color.White
-                    )
-                }
-
-                // Right Half: IF Button (Straight on left, curve on right)
-                Button(
+                // 1. Top 3D Bubble Button: IF
+                BubbleFloatingActionButton(
                     onClick = { viewModel.navigateTo(AppScreen.IF_PROJECTION) },
-                    modifier = Modifier.height(52.dp),
-                    shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 26.dp, bottomEnd = 26.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EntryTeal,
-                        contentColor = OnEntryTeal
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(EntryTealContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "⚡",
-                            fontSize = 14.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "IF",
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp,
-                        color = OnEntryTeal
-                    )
-                }
+                    primaryColor = EntryTeal,
+                    textColor = OnEntryTeal,
+                    text = "IF",
+                    fontSize = 15f
+                )
+
+                // 2. Middle 3D Bubble Button: SIM (Simulate)
+                BubbleFloatingActionButton(
+                    onClick = { viewModel.navigateTo(AppScreen.BILL_CHECKLIST) },
+                    primaryColor = Color(0xFF8E7CC3),
+                    textColor = Color.White,
+                    text = "SIM",
+                    fontSize = 14f
+                )
+
+                // 3. Bottom 3D Bubble Button: STAMP
+                BubbleFloatingActionButton(
+                    onClick = {
+                        if (isLiveList) {
+                            viewModel.toggleStampMode()
+                        }
+                    },
+                    primaryColor = if (isStampActiveOnLive) Color(0xFF15803D) else Color(0xFF22543D),
+                    textColor = if (isStampActiveOnLive) Color.White else Color(0xFF81C784),
+                    text = if (isStampActiveOnLive) "ON" else "STAMP",
+                    fontSize = if (isStampActiveOnLive) 14f else 11f
+                )
             }
         }
     ) { paddingValues ->
@@ -802,18 +770,15 @@ fun MoneySightScreen(
                 }
             }
 
-            // 5. Scrollable Action Buttons: Presets (circular) & Stamp (pill) attached to background
+            // 5. Scrollable Action Buttons: Settings (circular) on bottom left
             item(key = "presets_stamp_actions") {
-                val isLiveList = activeListId == "current"
-                val isStampActiveOnLive = isStampModeActive && isLiveList
-
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 1. Circular Settings Button (Houses Light/Dark Theme Switcher & Category Presets)
+                    // Circular Settings Button (Houses Light/Dark Theme Switcher & Category Presets)
                     FloatingActionButton(
                         onClick = { viewModel.openSettingsDialog() },
                         containerColor = EntryTealContainer,
@@ -827,86 +792,6 @@ fun MoneySightScreen(
                             tint = EntryTeal,
                             modifier = Modifier.size(22.dp)
                         )
-                    }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    // 2. Circular Stamp Action Button (Only allowed on Live list!)
-                    val stampBtnAlpha = if (isLiveList) 1f else 0.4f
-                    val stampBtnInkColor = if (isStampActiveOnLive) Color(0xFF4CAF50) else Color(0xFF2E7D32)
-                    val stampBtnLightColor = if (isStampActiveOnLive) Color(0xFF81C784) else Color(0xFF388E3C)
-                    val stampBtnBrush = Brush.linearGradient(
-                        colors = listOf(
-                            stampBtnInkColor.copy(alpha = 0.95f * stampBtnAlpha),
-                            stampBtnLightColor.copy(alpha = 0.88f * stampBtnAlpha),
-                            stampBtnInkColor.copy(alpha = 0.92f * stampBtnAlpha)
-                        )
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .rotate(-10f)
-                            .clip(CircleShape)
-                            .background(if (isStampActiveOnLive) IncomeGreen.copy(alpha = 0.28f) else ForestSurfaceVariant)
-                            .clickable {
-                                if (isLiveList) {
-                                    viewModel.toggleStampMode()
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val strokeOuter = 1.8.dp.toPx()
-                            val strokeInner = 0.8.dp.toPx()
-                            val centerOffset = Offset(size.width / 2f, size.height / 2f)
-                            val outerRadius = (size.width / 2f) - strokeOuter
-
-                            // Outer primary distressed dashed ring
-                            drawCircle(
-                                brush = stampBtnBrush,
-                                radius = outerRadius,
-                                center = centerOffset,
-                                style = Stroke(
-                                    width = strokeOuter,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 2f, 22f, 1.5f), 0f)
-                                )
-                            )
-
-                            // Inner distressed ring
-                            drawCircle(
-                                brush = stampBtnBrush,
-                                radius = outerRadius - 3.dp.toPx(),
-                                center = centerOffset,
-                                style = Stroke(
-                                    width = strokeInner,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 2f, 8f, 2f), 3f)
-                                )
-                            )
-                        }
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "★",
-                                style = TextStyle(
-                                    brush = stampBtnBrush,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 6.sp
-                                )
-                            )
-                            Text(
-                                text = if (isStampModeActive) "ON" else "STAMP",
-                                style = TextStyle(
-                                    brush = stampBtnBrush,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = if (isStampModeActive) 12.sp else 9.5.sp,
-                                    letterSpacing = 0.8.sp
-                                )
-                            )
-                        }
                     }
                 }
             }

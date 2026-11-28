@@ -1,6 +1,7 @@
 package com.moneysight.app.ui
 
 import androidx.activity.compose.BackHandler
+import com.moneysight.app.ui.components.BubbleFloatingActionButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -61,6 +63,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -195,34 +198,16 @@ fun BillChecklistScreen(
             },
         containerColor = ChecklistDarkBackground,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            BubbleFloatingActionButton(
                 onClick = { viewModel.openSimulateGraphDialog() },
-                containerColor = Color(0xFF6C5CE7),
-                contentColor = Color.White,
-                shape = CircleShape
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF5A49D6)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PieChart,
-                        contentDescription = "Where Your Money Goes Graph",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Graph",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = Color.White
-                )
-            }
+                primaryColor = Color(0xFF6C5CE7),
+                textColor = Color.White,
+                text = "GRAPH",
+                fontSize = 12.5f,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = 16.dp, end = 8.dp)
+            )
         },
         topBar = {
             TopAppBar(

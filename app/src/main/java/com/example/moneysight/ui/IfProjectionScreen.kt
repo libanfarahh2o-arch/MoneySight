@@ -62,6 +62,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.painterResource
 import com.moneysight.app.R
 import com.moneysight.app.model.Expense
+import com.moneysight.app.ui.components.BubbleFloatingActionButton
 import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
@@ -249,36 +251,16 @@ fun IfProjectionScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            BubbleFloatingActionButton(
                 onClick = { viewModel.navigateTo(AppScreen.ANNUAL_CALCULATOR) },
-                containerColor = primaryTeal,
-                contentColor = Color.White,
-                shape = CircleShape,
+                primaryColor = primaryTeal,
+                textColor = Color.White,
+                text = "SUM",
+                fontSize = 14f,
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .offset(y = 16.dp)
-                    .padding(end = 4.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(lightTealContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "📅",
-                        fontSize = 15.sp
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Projection",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = Color.White
-                )
-            }
+                    .padding(bottom = 16.dp, end = 8.dp)
+            )
         }
     ) { paddingValues ->
         LazyColumn(

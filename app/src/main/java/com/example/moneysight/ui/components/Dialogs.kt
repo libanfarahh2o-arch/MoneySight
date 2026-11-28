@@ -2397,16 +2397,17 @@ fun SimulateGraphDialog(
                     } else {
                         when (selectedTab) {
                             0 -> {
-                                // Tab 1: Donut Pie Chart Canvas
+                                // Tab 1: Donut Pie Chart Canvas (Center-aligned, moved down for perfect centering!)
                                 Column(
                                     modifier = Modifier.fillMaxSize(),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.SpaceBetween
+                                    verticalArrangement = Arrangement.Center
                                 ) {
                                     Box(
                                         modifier = Modifier
+                                            .offset(y = 12.dp)
                                             .size(200.dp)
-                                            .padding(6.dp)
+                                            .padding(4.dp)
                                             .pointerInput(categoryBreakdowns) {
                                                 detectTapGestures { offset ->
                                                     val centerX = size.width / 2f
