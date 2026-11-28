@@ -3,6 +3,7 @@ package com.moneysight.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +30,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import com.moneysight.app.R
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -292,45 +296,7 @@ fun BillChecklistScreen(
                     Column(
                         modifier = Modifier.padding(18.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(IncomeGreenContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AccountBalanceWallet,
-                                    contentDescription = null,
-                                    tint = IncomeGreen,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = "AVAILABLE INCOME / PAYDAY",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = IncomeGreen,
-                                    letterSpacing = 0.8.sp
-                                )
-                                Text(
-                                    text = "Enter amount to subtract unticked bills",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondaryOnDark,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Calculated "REMAINING BALANCE" Summary Box (Pure White Background Always!)
+                        // Calculated "REMAINING BALANCE" Summary Box (Centralized Alignment!)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -342,37 +308,40 @@ fun BillChecklistScreen(
                                     else ExpenseRose.copy(alpha = 0.6f),
                                     RoundedCornerShape(14.dp)
                                 )
-                                .padding(14.dp)
+                                .padding(14.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "REMAINING BALANCE",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (remainingAfterUnpaid >= 0) IncomeGreen else ExpenseRose,
-                                        letterSpacing = 0.8.sp
-                                    )
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "REMAINING BALANCE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (remainingAfterUnpaid >= 0) IncomeGreen else ExpenseRose,
+                                    letterSpacing = 0.8.sp,
+                                    textAlign = TextAlign.Center
+                                )
 
-                                    Text(
-                                        text = "Unticked: -${CurrencyUtils.formatPounds(unpaidExpensesTotal)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondaryOnDark,
-                                        fontSize = 11.sp
-                                    )
-                                }
+                                Spacer(modifier = Modifier.height(2.dp))
 
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Bank balance after unpaid bills.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF64748B),
+                                    fontSize = 10.5.sp,
+                                    textAlign = TextAlign.Center
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
 
                                 Text(
                                     text = CurrencyUtils.formatPounds(remainingAfterUnpaid),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (remainingAfterUnpaid >= 0) IncomeGreen else ExpenseRose
+                                    color = if (remainingAfterUnpaid >= 0) IncomeGreen else ExpenseRose,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -390,14 +359,16 @@ fun BillChecklistScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Income Amount (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
+                            label = { Text("Current Balance (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
                             placeholder = { Text("0.00", color = TextMutedOnDark.copy(alpha = 0.5f)) },
                             leadingIcon = {
-                                GreenLooseCoinsGraphic(
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_app_logo),
+                                    contentDescription = "MoneySight Logo Emblem",
                                     modifier = Modifier
                                         .padding(start = 8.dp)
-                                        .size(30.dp),
-                                    color = IncomeGreen
+                                        .size(26.dp)
+                                        .clip(CircleShape)
                                 )
                             },
                             prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
@@ -1029,15 +1000,26 @@ fun BillChecklistScreen(
             },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Simulate helps you plan your payday and see how much money you have left after paying your bills.",
+                        text = "Simulate helps you see if you are still on track with paying your bills. You might start the month with a great budget plan, but things can change halfway through and money could be spent elsewhere. Simulate keeps you on track so you never run out of money unexpectedly!",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondaryOnDark,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.5.sp
+                    )
+
+                    Text(
+                        text = "3 EASY STEPS:",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = ChecklistPurpleLight,
+                        fontSize = 11.sp,
+                        letterSpacing = 0.5.sp
                     )
 
                     Box(
@@ -1047,20 +1029,40 @@ fun BillChecklistScreen(
                             .background(ChecklistPurpleContainer.copy(alpha = 0.5f))
                             .padding(12.dp)
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Text("1️⃣ ", fontSize = 12.sp)
-                                Text(
-                                    text = "Payday & Available Income: Enter your payday amount at the top to calculate your remaining balance in real time.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextPrimaryOnDark,
-                                    fontSize = 12.sp
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Enter Current Money Left: Start by typing the current money left in your account into the field marked:",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextPrimaryOnDark,
+                                        fontSize = 12.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.ic_app_logo),
+                                            contentDescription = "MoneySight Logo Emblem",
+                                            modifier = Modifier
+                                                .size(18.dp)
+                                                .clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Text(
+                                            text = "Current Balance",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimaryOnDark,
+                                            fontSize = 12.5.sp
+                                        )
+                                    }
+                                }
                             }
                             Row(verticalAlignment = Alignment.Top) {
                                 Text("2️⃣ ", fontSize = 12.sp)
                                 Text(
-                                    text = "Default Ticked Bills: Bills stamped on the main screen start ticked (paid) by default.",
+                                    text = "Tick Off Paid Expenses: As you pay off bills or untick them, your Remaining Balance updates in real time to show what you have left after paying all remaining unticked expenses.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextPrimaryOnDark,
                                     fontSize = 12.sp
@@ -1069,21 +1071,33 @@ fun BillChecklistScreen(
                             Row(verticalAlignment = Alignment.Top) {
                                 Text("3️⃣ ", fontSize = 12.sp)
                                 Text(
-                                    text = "Interactive Ticking: Tap any bill or group checkbox to tick/untick it and see your remaining balance update.",
+                                    text = "Check If You're On Track: If your Remaining Balance is positive (green), you are safe! If it's negative (red), it warns you early so you can adjust before running out of money.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextPrimaryOnDark,
                                     fontSize = 12.sp
                                 )
                             }
-                            Row(verticalAlignment = Alignment.Top) {
-                                Text("4️⃣ ", fontSize = 12.sp)
-                                Text(
-                                    text = "Reset Checklist: Press the top-right refresh button (↻) to reset all bills back to their default state.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextPrimaryOnDark,
-                                    fontSize = 12.sp
-                                )
-                            }
+                        }
+                    }
+
+                    // Guideline Note Box
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ChecklistPurpleContainer.copy(alpha = 0.3f))
+                            .border(1.dp, ChecklistPurpleLight.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                            .padding(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Text("💡 ", fontSize = 11.5.sp)
+                            Text(
+                                text = "Guideline: Your stamped bills from the main screen start ticked off by default as a guideline. You can always tick or untick any bill manually.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondaryOnDark,
+                                fontSize = 11.5.sp,
+                                lineHeight = 16.sp
+                            )
                         }
                     }
                 }

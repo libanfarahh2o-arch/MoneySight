@@ -51,10 +51,10 @@ class MoneySightRepository(private val context: Context) {
             try {
                 ThemeMode.valueOf(saved)
             } catch (e: Exception) {
-                ThemeMode.DARK
+                ThemeMode.LIGHT
             }
         } else {
-            ThemeMode.DARK
+            ThemeMode.LIGHT
         }
     }
 

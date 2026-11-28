@@ -32,6 +32,9 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -106,11 +109,17 @@ import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
 import com.moneysight.app.ui.theme.ExpenseSurface
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.moneysight.app.R
 import com.moneysight.app.ui.theme.ForestDarkBackground
+import com.moneysight.app.ui.theme.ForestSurface
 import com.moneysight.app.ui.theme.ForestSurfaceVariant
 import com.moneysight.app.ui.theme.IncomeGreen
 import com.moneysight.app.ui.theme.IncomeGreenContainer
 import com.moneysight.app.ui.theme.LocalMoneySightColors
+import com.moneysight.app.ui.theme.MintGreenContainer
+import com.moneysight.app.ui.theme.MintGreenPrimary
 import com.moneysight.app.ui.theme.OnChecklistPurple
 import com.moneysight.app.ui.theme.OnEntryTeal
 import com.moneysight.app.ui.theme.TextPrimaryOnDark
@@ -216,6 +225,7 @@ fun MoneySightScreen(
 
     // Select Bill to Edit/Delete State
     val showSelectBillToEditDialog by viewModel.showSelectBillToEditDialog.collectAsStateWithLifecycle()
+    var showMainPageInfoDialog by remember { mutableStateOf(false) }
 
     // Monthly Expense Lists State
     val activeListId by viewModel.activeListId.collectAsStateWithLifecycle()
@@ -363,7 +373,8 @@ fun MoneySightScreen(
                         isSecondaryMode = isSecondaryMode,
                         secondaryListName = activeListName,
                         onToggleIncomeExpand = { isIncomeExpanded = !isIncomeExpanded },
-                        onManageIncomeClicked = { viewModel.openIncomeDialog() }
+                        onManageIncomeClicked = { viewModel.openIncomeDialog() },
+                        onOpenInfoClicked = { showMainPageInfoDialog = true }
                     )
                 }
 
@@ -1113,6 +1124,107 @@ fun MoneySightScreen(
             liveExpenses = liveExpenses,
             totalIncome = totalIncome,
             onDismiss = { viewModel.dismissIfProjectionDialog() }
+        )
+    }
+
+    // Pop-up dialog explaining How MoneySight Main Page Works
+    if (showMainPageInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showMainPageInfoDialog = false },
+            containerColor = ForestSurface,
+            shape = RoundedCornerShape(22.dp),
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(MintGreenContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_app_logo),
+                            contentDescription = "MoneySight Logo Emblem",
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Welcome to MoneySight 💡",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimaryOnDark,
+                        fontSize = 18.sp
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "MoneySight is your main dashboard for tracking income, recording expenses, and keeping your budget under control.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondaryOnDark,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.5.sp
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(ForestSurfaceVariant)
+                            .padding(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("1️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Income Sources (Top): Enter your different types of income at the top of the page to calculate your total period budget.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("2️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Where is your money going?: Create your bills and expenses here. You can assign categories (the General category is auto-selected by default) or organize items into groups/people.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("3️⃣ ", fontSize = 12.sp)
+                                Text(
+                                    text = "Stamping Paid Bills: Activate STAMP mode to mark paid bills directly on your live page. This helps you track outstanding bills for the period AND automatically feeds pre-ticked paid bills into Simulate!",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showMainPageInfoDialog = false },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MintGreenPrimary,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Got It!", fontWeight = FontWeight.Bold)
+                }
+            }
         )
     }
 }

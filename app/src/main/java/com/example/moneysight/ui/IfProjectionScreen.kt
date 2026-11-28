@@ -2,6 +2,7 @@ package com.moneysight.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,15 +17,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -67,11 +77,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -79,8 +92,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.painterResource
+import com.moneysight.app.R
 import com.moneysight.app.model.Expense
-import com.moneysight.app.ui.GreenLooseCoinsGraphic
 import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
@@ -130,7 +144,7 @@ fun IfProjectionScreen(
     }
     var multiplierInput by remember { mutableStateOf("1") }
     var isOutgoingsExpanded by remember { mutableStateOf(false) }
-    var isProjectedResultsExpanded by remember { mutableStateOf(false) }
+    var isProjectedResultsExpanded by remember { mutableStateOf(true) }
     var isCustomMultiplierVisible by remember { mutableStateOf(false) }
     var showIfInfoDialog by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
@@ -150,12 +164,24 @@ fun IfProjectionScreen(
         liveExpenses.filter { includedExpensesMap[it.id] != false }.sumOf { it.amount }
     }
 
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
     val projectedIncomeTotal = parsedIncome * multiplier
     val projectedOutgoingsTotal = selectedExpensesSum * multiplier
     val projectedNetBalance = projectedIncomeTotal - projectedOutgoingsTotal
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                })
+            },
         containerColor = tealBg,
         topBar = {
             TopAppBar(
@@ -230,6 +256,7 @@ fun IfProjectionScreen(
                 shape = CircleShape,
                 modifier = Modifier
                     .navigationBarsPadding()
+                    .offset(y = 16.dp)
                     .padding(end = 4.dp)
             ) {
                 Box(
@@ -255,12 +282,15 @@ fun IfProjectionScreen(
         }
     ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 top = paddingValues.calculateTopPadding() + 8.dp,
                 end = 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 24.dp
+                bottom = paddingValues.calculateBottomPadding() + 280.dp
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -611,19 +641,38 @@ fun IfProjectionScreen(
                                     incomeInput = clean
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { focusState ->
+                                    if (focusState.isFocused) {
+                                        coroutineScope.launch {
+                                            listState.animateScrollToItem(index = 1)
+                                        }
+                                    }
+                                },
                             placeholder = { Text("0.00", color = textSecondary.copy(alpha = 0.5f)) },
                             leadingIcon = {
-                                GreenLooseCoinsGraphic(
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_app_logo),
+                                    contentDescription = "MoneySight Logo Emblem",
                                     modifier = Modifier
                                         .padding(start = 8.dp)
-                                        .size(28.dp),
-                                    color = IncomeGreen
+                                        .size(26.dp)
+                                        .clip(CircleShape)
                                 )
                             },
                             prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                    keyboardController?.hide()
+                                }
+                            ),
                             shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = innerBoxBg,
@@ -965,12 +1014,32 @@ fun IfProjectionScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Text("1️⃣ ", fontSize = 12.sp)
-                                Text(
-                                    text = "Payday Income: Enter your period income at the top as the base for your projection.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = textPrimary,
-                                    fontSize = 12.sp
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Payday Income: Enter your period income as the base for your projection into the field marked:",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = textPrimary,
+                                        fontSize = 12.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.ic_app_logo),
+                                            contentDescription = "MoneySight Logo Emblem",
+                                            modifier = Modifier
+                                                .size(18.dp)
+                                                .clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Text(
+                                            text = "INCOME / PAYDAY",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = textPrimary,
+                                            fontSize = 12.5.sp
+                                        )
+                                    }
+                                }
                             }
                             Row(verticalAlignment = Alignment.Top) {
                                 Text("2️⃣ ", fontSize = 12.sp)

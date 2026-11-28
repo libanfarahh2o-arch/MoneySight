@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +75,7 @@ fun BalanceHeader(
     onToggleIncomeExpand: () -> Unit,
     onManageIncomeClicked: () -> Unit,
     onToggleThemeClicked: (() -> Unit)? = null,
+    onOpenInfoClicked: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -122,18 +124,38 @@ fun BalanceHeader(
                 }
             }
 
-            // Far Top-Right: Collapse / Expand Income Toggle Button
-            IconButton(
-                onClick = onToggleIncomeExpand,
+            // Far Top-Right: Info & Collapse/Expand Toggle Buttons (zIndex=2f for guaranteed top clickability!)
+            Row(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(28.dp)
+                    .zIndex(2f)
+                    .align(Alignment.TopEnd),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    imageVector = if (isIncomeExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (isIncomeExpanded) "Collapse Income" else "Expand Income",
-                    tint = MintGreenPrimary
-                )
+                if (onOpenInfoClicked != null) {
+                    IconButton(
+                        onClick = onOpenInfoClicked,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "How MoneySight Works Info",
+                            tint = MintGreenPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+
+                IconButton(
+                    onClick = onToggleIncomeExpand,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isIncomeExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = if (isIncomeExpanded) "Collapse Income" else "Expand Income",
+                        tint = MintGreenPrimary
+                    )
+                }
             }
 
             // CENTRAL HERO COLUMN: MoneySight at the very top
@@ -163,60 +185,6 @@ fun BalanceHeader(
                         color = MintGreenPrimary,
                         letterSpacing = 0.8.sp
                     )
-
-                    if (isSecondaryMode) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFFD97706))
-                                .padding(horizontal = 7.dp, vertical = 2.5.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("⚡ ", fontSize = 9.5.sp, color = Color.White)
-                                Text(
-                                    text = "SECONDARY (${secondaryListName.uppercase()})",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
-                                    fontSize = 9.5.sp
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (isSecondaryMode) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSystemInDarkTheme()) Color(0xFF332616) else Color(0xFFFEF3C7))
-                            .border(1.dp, if (isSystemInDarkTheme()) Color(0xFF78350F) else Color(0xFFF59E0B), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = if (isSystemInDarkTheme()) Color(0xFFFBBF24) else Color(0xFFB45309),
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "You are working on your Secondary budget ($secondaryListName)",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isSystemInDarkTheme()) Color(0xFFFDE68A) else Color(0xFF92400E),
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(2.dp))
@@ -320,3 +288,4 @@ fun BalanceHeader(
     }
 }
 }
+

@@ -69,15 +69,13 @@ fun ExpenseItem(
     onToggleStampedClicked: () -> Unit = {}
 ) {
     val cardBg = when {
-        isStampModeActive && expense.isStamped -> IncomeGreenContainer.copy(alpha = 0.55f)
-        isStampModeActive -> Color(0xFF1B362A)
         expense.isStamped -> IncomeGreenContainer.copy(alpha = 0.35f)
         else -> ExpenseSurface
     }
 
     val cardBorder = when {
-        isStampModeActive && expense.isStamped -> BorderStroke(2.5.dp, Color(0xFF4CAF50))
-        isStampModeActive -> BorderStroke(2.5.dp, Color(0xFF66BB6A))
+        isStampModeActive && expense.isStamped -> BorderStroke(2.dp, IncomeGreen)
+        isStampModeActive -> BorderStroke(1.5.dp, IncomeGreen.copy(alpha = 0.8f))
         expense.isStamped -> BorderStroke(1.5.dp, IncomeGreen.copy(alpha = 0.7f))
         else -> BorderStroke(1.dp, ExpenseBorder)
     }
@@ -187,14 +185,14 @@ fun ExpenseItem(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF2E7D32).copy(alpha = 0.35f))
-                                .border(1.2.dp, Color(0xFF81C784), RoundedCornerShape(8.dp))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .background(IncomeGreenContainer)
+                                .border(1.dp, IncomeGreen, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.5.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = "★",
-                                    color = Color(0xFF81C784),
+                                    color = IncomeGreen,
                                     fontSize = 9.sp
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
@@ -202,7 +200,7 @@ fun ExpenseItem(
                                     text = "TAP TO STAMP",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF81C784),
+                                    color = IncomeGreen,
                                     fontSize = 9.5.sp,
                                     letterSpacing = 0.5.sp
                                 )

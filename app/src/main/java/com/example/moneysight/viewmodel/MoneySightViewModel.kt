@@ -60,17 +60,17 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
 
     private val repository = MoneySightRepository(application)
 
-    // Theme Mode
+    // Theme Mode (Defaults to LIGHT mode initially)
     val themeMode: StateFlow<ThemeMode> = repository.themeModeFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = ThemeMode.DARK
+        initialValue = ThemeMode.LIGHT
     )
 
     fun toggleThemeMode() {
         val nextMode = when (themeMode.value) {
+            ThemeMode.LIGHT -> ThemeMode.DARK
             ThemeMode.DARK -> ThemeMode.LIGHT
-            ThemeMode.LIGHT -> ThemeMode.SYSTEM
             ThemeMode.SYSTEM -> ThemeMode.DARK
         }
         viewModelScope.launch {
