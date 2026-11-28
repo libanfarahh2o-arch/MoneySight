@@ -42,6 +42,11 @@ enum class MainExpenseStampFilter {
     UNSTAMPED_ONLY
 }
 
+enum class BudgetFrequency(val label: String) {
+    MONTHLY("Monthly"),
+    WEEKLY("Weekly")
+}
+
 enum class AppScreen {
     MAIN,
     BILL_CHECKLIST,
@@ -237,6 +242,19 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    // Budget Frequency (Monthly vs Weekly)
+    val budgetFrequency: StateFlow<BudgetFrequency> = repository.budgetFrequencyFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = BudgetFrequency.MONTHLY
+    )
+
+    fun setBudgetFrequency(frequency: BudgetFrequency) {
+        viewModelScope.launch {
+            repository.setBudgetFrequency(frequency)
+        }
+    }
+
     val totalExpenses: StateFlow<Double> = expenses.map { list ->
         list.sumOf { it.amount }
     }.stateIn(
@@ -247,6 +265,41 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
 
     val remainingBalance: StateFlow<Double> = combine(totalIncome, totalExpenses) { income, total ->
         income - total
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0.0
+    )
+
+    val displayTotalIncome: StateFlow<Double> = combine(
+        incomeSources,
+        budgetFrequency
+    ) { sources, frequency ->
+        val monthlySum = sources.sumOf { it.amount }
+        if (frequency == BudgetFrequency.WEEKLY) monthlySum / 4.333333333333333 else monthlySum
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0.0
+    )
+
+    val displayTotalExpenses: StateFlow<Double> = combine(
+        expenses,
+        budgetFrequency
+    ) { list, frequency ->
+        val monthlySum = list.sumOf { it.amount }
+        if (frequency == BudgetFrequency.WEEKLY) monthlySum / 4.333333333333333 else monthlySum
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0.0
+    )
+
+    val displayRemainingBalance: StateFlow<Double> = combine(
+        displayTotalIncome,
+        displayTotalExpenses
+    ) { inc, exp ->
+        inc - exp
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

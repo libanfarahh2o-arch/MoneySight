@@ -138,11 +138,15 @@ fun MoneySightScreen(
     modifier: Modifier = Modifier
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val budgetFrequency by viewModel.budgetFrequency.collectAsStateWithLifecycle()
     val incomeSources by viewModel.incomeSources.collectAsStateWithLifecycle()
     val totalIncome by viewModel.totalIncome.collectAsStateWithLifecycle()
+    val displayTotalIncome by viewModel.displayTotalIncome.collectAsStateWithLifecycle()
     val expenses by viewModel.expenses.collectAsStateWithLifecycle()
     val totalExpenses by viewModel.totalExpenses.collectAsStateWithLifecycle()
+    val displayTotalExpenses by viewModel.displayTotalExpenses.collectAsStateWithLifecycle()
     val remainingBalance by viewModel.remainingBalance.collectAsStateWithLifecycle()
+    val displayRemainingBalance by viewModel.displayRemainingBalance.collectAsStateWithLifecycle()
 
     // Expense Groups (People / Custom Categories)
     val expenseGroups by viewModel.expenseGroups.collectAsStateWithLifecycle()
@@ -334,12 +338,14 @@ fun MoneySightScreen(
                 // 1. GROUP 1: Balance Header & Income Section
                 item(key = "balance_header") {
                     BalanceHeader(
-                        remainingBalance = remainingBalance,
-                        totalIncome = totalIncome,
+                        remainingBalance = displayRemainingBalance,
+                        totalIncome = displayTotalIncome,
                         incomeSourcesCount = incomeSources.size,
                         isIncomeExpanded = isIncomeExpanded,
                         isSecondaryMode = isSecondaryMode,
                         secondaryListName = activeListName,
+                        budgetFrequency = budgetFrequency,
+                        onSelectBudgetFrequency = { viewModel.setBudgetFrequency(it) },
                         onToggleIncomeExpand = { isIncomeExpanded = !isIncomeExpanded },
                         onManageIncomeClicked = { viewModel.openIncomeDialog() },
                         onOpenInfoClicked = { showMainPageInfoDialog = true }

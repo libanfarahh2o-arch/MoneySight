@@ -14,6 +14,7 @@ import com.moneysight.app.model.ExpenseListInfo
 import com.moneysight.app.model.ExpenseGroup
 import com.moneysight.app.model.IncomeSource
 import com.moneysight.app.ui.theme.ThemeMode
+import com.moneysight.app.viewmodel.BudgetFrequency
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
@@ -38,9 +39,32 @@ class MoneySightRepository(private val context: Context) {
         val LAST_STAMP_RESET_MONTH = stringPreferencesKey("last_stamp_reset_month")
         val ACTIVE_LIST_ID = stringPreferencesKey("active_list_id")
         val EXPENSE_LISTS_JSON = stringPreferencesKey("expense_lists_json")
+        val BUDGET_FREQUENCY = stringPreferencesKey("budget_frequency")
     }
 
     private val json = Json { ignoreUnknownKeys = true }
+
+    /**
+     * Flow of Saved Budget Frequency (MONTHLY, WEEKLY).
+     */
+    val budgetFrequencyFlow: Flow<BudgetFrequency> = context.dataStore.data.map { preferences ->
+        val saved = preferences[PreferencesKeys.BUDGET_FREQUENCY]
+        if (saved != null) {
+            try {
+                BudgetFrequency.valueOf(saved)
+            } catch (e: Exception) {
+                BudgetFrequency.MONTHLY
+            }
+        } else {
+            BudgetFrequency.MONTHLY
+        }
+    }
+
+    suspend fun setBudgetFrequency(frequency: BudgetFrequency) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.BUDGET_FREQUENCY] = frequency.name
+        }
+    }
 
     /**
      * Flow of Saved Theme Mode (DARK, LIGHT, SYSTEM).

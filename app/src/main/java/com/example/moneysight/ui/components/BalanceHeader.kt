@@ -58,10 +58,12 @@ import com.moneysight.app.ui.theme.IncomeSurface
 import com.moneysight.app.ui.theme.MintGreenPrimary
 import com.moneysight.app.ui.theme.TextMutedOnDark
 import com.moneysight.app.ui.theme.TextPrimaryOnDark
+import com.moneysight.app.ui.theme.TextSecondaryOnDark
 import com.moneysight.app.ui.theme.ThemeMode
 import com.moneysight.app.ui.theme.WarningAmber
 import com.moneysight.app.ui.theme.WarningRed
 import com.moneysight.app.util.CurrencyUtils
+import com.moneysight.app.viewmodel.BudgetFrequency
 
 @Composable
 fun BalanceHeader(
@@ -72,6 +74,8 @@ fun BalanceHeader(
     currentThemeMode: ThemeMode = ThemeMode.DARK,
     isSecondaryMode: Boolean = false,
     secondaryListName: String = "Next Month",
+    budgetFrequency: BudgetFrequency = BudgetFrequency.MONTHLY,
+    onSelectBudgetFrequency: ((BudgetFrequency) -> Unit)? = null,
     onToggleIncomeExpand: () -> Unit,
     onManageIncomeClicked: () -> Unit,
     onToggleThemeClicked: (() -> Unit)? = null,
@@ -187,10 +191,59 @@ fun BalanceHeader(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(2.dp))
+                // Monthly vs Weekly Budget Frequency Switcher
+                if (onSelectBudgetFrequency != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ForestSurfaceVariant)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Monthly Tab
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (budgetFrequency == BudgetFrequency.MONTHLY) MintGreenPrimary else Color.Transparent)
+                                .clickable { onSelectBudgetFrequency(BudgetFrequency.MONTHLY) }
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Monthly 📅",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (budgetFrequency == BudgetFrequency.MONTHLY) Color.White else TextSecondaryOnDark,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        // Weekly Tab
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (budgetFrequency == BudgetFrequency.WEEKLY) MintGreenPrimary else Color.Transparent)
+                                .clickable { onSelectBudgetFrequency(BudgetFrequency.WEEKLY) }
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Weekly 🗓️",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (budgetFrequency == BudgetFrequency.WEEKLY) Color.White else TextSecondaryOnDark,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "REMAINING BALANCE",
+                    text = if (budgetFrequency == BudgetFrequency.WEEKLY) "WEEKLY REMAINING BALANCE" else "REMAINING BALANCE",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = TextMutedOnDark,
@@ -210,7 +263,7 @@ fun BalanceHeader(
                 }
 
                 Text(
-                    text = CurrencyUtils.formatPounds(remainingBalance),
+                    text = "${CurrencyUtils.formatPounds(remainingBalance)}${if (budgetFrequency == BudgetFrequency.WEEKLY) " / wk" else ""}",
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 30.sp),
                     fontWeight = FontWeight.ExtraBold,
                     color = balanceColor
