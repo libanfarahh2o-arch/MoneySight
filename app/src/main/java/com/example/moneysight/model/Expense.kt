@@ -22,6 +22,7 @@ data class Expense(
     val isStamped: Boolean = false,
     val notes: String = "",
     val dueDate: String = "",
+    val frequency: String = "Monthly",
     val listId: String = "current",
     val timestamp: Long = System.currentTimeMillis()
 )

@@ -1,24 +1,28 @@
 package com.moneysight.app.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -27,8 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Custom 3D Bubble Floating Action Button.
- * Renders a glossy, radial gradient glass bubble with a top-left light reflection arc.
+ * Custom 3D Smooth Glossy Glass Bubble Floating Action Button.
+ * Renders a smooth, spherical 3D glass bubble with a top-left light sheen crescent arc,
+ * bottom light refraction glow, and Icon ON TOP + bold Title Text UNDERNEATH.
  */
 @Composable
 fun BubbleFloatingActionButton(
@@ -36,8 +41,11 @@ fun BubbleFloatingActionButton(
     primaryColor: Color,
     text: String,
     modifier: Modifier = Modifier,
-    textColor: Color = Color.White,
-    fontSize: Float = 14f,
+    iconVector: ImageVector? = null,
+    iconEmoji: String? = null,
+    textColor: Color = primaryColor,
+    solidBgColor: Color? = null,
+    fontSize: Float = 12.5f,
     size: Dp = 56.dp
 ) {
     FloatingActionButton(
@@ -46,58 +54,125 @@ fun BubbleFloatingActionButton(
         contentColor = textColor,
         shape = CircleShape,
         elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = 8.dp,
-            pressedElevation = 12.dp
+            defaultElevation = 6.dp,
+            pressedElevation = 10.dp
         ),
         modifier = modifier.size(size)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.50f),
-                            primaryColor.copy(alpha = 0.90f),
-                            primaryColor
-                        ),
-                        center = Offset(40f, 40f),
-                        radius = 110f
-                    )
-                )
-                .border(1.5.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+                .clip(CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            // Top-Left 3D Glossy Light Reflection Arc
+            // Smooth 3D Glass Bubble Sphere Canvas Drawing
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = this.size.width
                 val h = this.size.height
-                val highlightPath = Path().apply {
-                    addOval(
-                        Rect(
-                            left = w * 0.18f,
-                            top = h * 0.12f,
-                            right = w * 0.65f,
-                            bottom = h * 0.38f
-                        )
+
+                // 1. 3D Radial Sphere Background Fill
+                val sphereBrush = if (solidBgColor != null) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            solidBgColor.copy(alpha = 0.95f),
+                            solidBgColor,
+                            solidBgColor
+                        ),
+                        center = Offset(w * 0.35f, h * 0.30f),
+                        radius = w * 0.85f
+                    )
+                } else {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.98f),
+                            Color(0xFFF8FAFC).copy(alpha = 0.92f),
+                            Color(0xFFE2E8F0).copy(alpha = 0.85f)
+                        ),
+                        center = Offset(w * 0.35f, h * 0.30f),
+                        radius = w * 0.85f
                     )
                 }
-                drawPath(
-                    path = highlightPath,
-                    color = Color.White.copy(alpha = 0.40f)
+                drawCircle(brush = sphereBrush)
+
+                // 2. Curved Crescent Glass Reflection Highlight (Top-Left Edge Sheen)
+                val strokeHighlight = 3.dp.toPx()
+                val offsetH = strokeHighlight / 2f
+                drawArc(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.90f),
+                            Color.White.copy(alpha = 0.30f),
+                            Color.Transparent
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(w * 0.6f, h * 0.6f)
+                    ),
+                    startAngle = 170f,
+                    sweepAngle = 100f,
+                    useCenter = false,
+                    topLeft = Offset(offsetH, offsetH),
+                    size = androidx.compose.ui.geometry.Size(w - strokeHighlight, h - strokeHighlight),
+                    style = Stroke(width = strokeHighlight, cap = StrokeCap.Round)
+                )
+
+                // 3. Bottom Glass Refraction Glow
+                val strokeRefract = 2.dp.toPx()
+                drawArc(
+                    color = if (solidBgColor != null) Color.White.copy(alpha = 0.35f) else primaryColor.copy(alpha = 0.25f),
+                    startAngle = 10f,
+                    sweepAngle = 80f,
+                    useCenter = false,
+                    topLeft = Offset(strokeRefract, strokeRefract),
+                    size = androidx.compose.ui.geometry.Size(w - strokeRefract * 2, h - strokeRefract * 2),
+                    style = Stroke(width = strokeRefract, cap = StrokeCap.Round)
+                )
+
+                // 4. Smooth Glass Rim Outline Ring
+                val strokeRim = 1.2.dp.toPx()
+                val rimBrush = if (solidBgColor != null) {
+                    Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.8f), solidBgColor, Color.White.copy(alpha = 0.8f)))
+                } else {
+                    Brush.sweepGradient(listOf(Color.White, primaryColor.copy(alpha = 0.45f), Color.White))
+                }
+                drawCircle(
+                    brush = rimBrush,
+                    radius = (w / 2f) - (strokeRim / 2f),
+                    style = Stroke(width = strokeRim)
                 )
             }
 
-            Text(
-                text = text,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = fontSize.sp,
-                    color = textColor,
-                    textAlign = TextAlign.Center
+            // Vertical Column: Icon ON TOP, Text UNDERNEATH!
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                if (iconVector != null) {
+                    Icon(
+                        imageVector = iconVector,
+                        contentDescription = null,
+                        tint = if (solidBgColor != null) Color.White else primaryColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else if (iconEmoji != null) {
+                    Text(
+                        text = iconEmoji,
+                        fontSize = 15.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(1.dp))
+
+                Text(
+                    text = text,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = fontSize.sp,
+                        color = textColor,
+                        textAlign = TextAlign.Center
+                    )
                 )
-            )
+            }
         }
     }
 }

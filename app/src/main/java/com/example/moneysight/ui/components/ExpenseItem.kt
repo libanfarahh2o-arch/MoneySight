@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneysight.app.model.Expense
 import com.moneysight.app.ui.theme.EntryTeal
+import com.moneysight.app.ui.theme.EntryTealContainer
 import com.moneysight.app.ui.theme.ExpenseBorder
 import com.moneysight.app.ui.theme.ExpenseRose
 import com.moneysight.app.ui.theme.ExpenseRoseContainer
@@ -60,14 +61,36 @@ import com.moneysight.app.ui.theme.WarningRed
 import com.moneysight.app.util.CurrencyUtils
 import com.moneysight.app.util.DateUtils
 import com.moneysight.app.util.DueDateStatus
+import com.moneysight.app.viewmodel.BudgetFrequency
 
 @Composable
 fun ExpenseItem(
     expense: Expense,
     modifier: Modifier = Modifier,
+    budgetFrequency: BudgetFrequency = BudgetFrequency.MONTHLY,
     isStampModeActive: Boolean = false,
     onToggleStampedClicked: () -> Unit = {}
 ) {
+    val isWeeklyBill = expense.frequency.equals("Weekly", ignoreCase = true)
+
+    val (displayAmount, rateSubtext) = remember(expense.amount, isWeeklyBill, budgetFrequency) {
+        when (budgetFrequency) {
+            BudgetFrequency.WEEKLY -> {
+                if (isWeeklyBill) {
+                    expense.amount to null
+                } else {
+                    (expense.amount / 4.333333333333333) to "/ wk"
+                }
+            }
+            BudgetFrequency.MONTHLY -> {
+                if (isWeeklyBill) {
+                    (expense.amount * 4.333333333333333) to "/ mo"
+                } else {
+                    expense.amount to null
+                }
+            }
+        }
+    }
     val cardBg = when {
         expense.isStamped -> IncomeGreenContainer.copy(alpha = 0.35f)
         else -> ExpenseSurface
@@ -137,12 +160,31 @@ fun ExpenseItem(
                     Spacer(modifier = Modifier.width(10.dp))
 
                     Column {
-                        Text(
-                            text = expense.description,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimaryOnDark
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = expense.description,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimaryOnDark
+                            )
+                            if (expense.frequency.equals("Weekly", ignoreCase = true)) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(EntryTealContainer)
+                                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                                ) {
+                                    Text(
+                                        text = "Weekly",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = EntryTeal,
+                                        fontSize = 9.5.sp
+                                    )
+                                }
+                            }
+                        }
 
                         if (expense.notes.isNotBlank()) {
                             Spacer(modifier = Modifier.height(3.dp))
@@ -173,12 +215,24 @@ fun ExpenseItem(
                 Column(
                     horizontalAlignment = Alignment.End
                 ) {
-                    Text(
-                        text = "-${CurrencyUtils.formatPounds(expense.amount)}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (expense.isStamped) IncomeGreen else ExpenseRose
-                    )
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = "-${CurrencyUtils.formatPounds(displayAmount)}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (expense.isStamped) IncomeGreen else ExpenseRose
+                        )
+                        if (rateSubtext != null) {
+                            Text(
+                                text = rateSubtext,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (expense.isStamped) IncomeGreen.copy(alpha = 0.8f) else ExpenseRose.copy(alpha = 0.8f),
+                                fontSize = 10.sp,
+                                modifier = Modifier.padding(bottom = 1.dp, start = 2.dp)
+                            )
+                        }
+                    }
 
                     if (isStampModeActive && !expense.isStamped) {
                         Spacer(modifier = Modifier.height(4.dp))

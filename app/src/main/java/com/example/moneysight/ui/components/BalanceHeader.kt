@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -128,146 +129,142 @@ fun BalanceHeader(
                 }
             }
 
-            // Far Top-Right: Info & Collapse/Expand Toggle Buttons (zIndex=2f for guaranteed top clickability!)
+            // Far Top-Right: Info & Collapse/Expand Toggle Buttons
             Row(
                 modifier = Modifier
                     .zIndex(2f)
                     .align(Alignment.TopEnd),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (onOpenInfoClicked != null) {
-                    IconButton(
-                        onClick = onOpenInfoClicked,
-                        modifier = Modifier.size(32.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(MintGreenPrimary)
+                            .clickable { onOpenInfoClicked() },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = "How MoneySight Works Info",
-                            tint = MintGreenPrimary,
-                            modifier = Modifier.size(22.dp)
+                        Text(
+                            text = "i",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            fontSize = 15.sp
                         )
                     }
                 }
 
                 IconButton(
                     onClick = onToggleIncomeExpand,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
                         imageVector = if (isIncomeExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = if (isIncomeExpanded) "Collapse Income" else "Expand Income",
-                        tint = MintGreenPrimary
+                        tint = MintGreenPrimary,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
 
-            // CENTRAL HERO COLUMN: MoneySight at the very top
+            // CENTRAL HERO COLUMN: MoneySight Title & Segmented Switcher & Balance
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onToggleIncomeExpand() },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Centralized App Logo & Title: MoneySight
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_app_logo),
-                        contentDescription = "MoneySight Logo",
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clip(CircleShape)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "MoneySight",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MintGreenPrimary,
-                        letterSpacing = 0.8.sp
-                    )
-                }
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Monthly vs Weekly Budget Frequency Switcher
-                if (onSelectBudgetFrequency != null) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ForestSurfaceVariant)
-                            .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Monthly Tab
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (budgetFrequency == BudgetFrequency.MONTHLY) MintGreenPrimary else Color.Transparent)
-                                .clickable { onSelectBudgetFrequency(BudgetFrequency.MONTHLY) }
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Monthly 📅",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (budgetFrequency == BudgetFrequency.MONTHLY) Color.White else TextSecondaryOnDark,
-                                fontSize = 11.sp
-                            )
-                        }
+                // Centralized App Title: MoneySight
+                Text(
+                    text = "MoneySight",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MintGreenPrimary,
+                    fontSize = 20.sp,
+                    letterSpacing = 0.5.sp
+                )
 
-                        // Weekly Tab
-                        Box(
+                    // Monthly vs Weekly Budget Frequency Switcher
+                    if (onSelectBudgetFrequency != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (budgetFrequency == BudgetFrequency.WEEKLY) MintGreenPrimary else Color.Transparent)
-                                .clickable { onSelectBudgetFrequency(BudgetFrequency.WEEKLY) }
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(ForestSurfaceVariant)
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Weekly 🗓️",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (budgetFrequency == BudgetFrequency.WEEKLY) Color.White else TextSecondaryOnDark,
-                                fontSize = 11.sp
-                            )
+                            // Monthly Tab
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (budgetFrequency == BudgetFrequency.MONTHLY) MintGreenPrimary else Color.Transparent)
+                                    .clickable { onSelectBudgetFrequency(BudgetFrequency.MONTHLY) }
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Monthly 📅",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (budgetFrequency == BudgetFrequency.MONTHLY) Color.White else TextSecondaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            // Weekly Tab
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (budgetFrequency == BudgetFrequency.WEEKLY) MintGreenPrimary else Color.Transparent)
+                                    .clickable { onSelectBudgetFrequency(BudgetFrequency.WEEKLY) }
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Weekly 🗓️",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (budgetFrequency == BudgetFrequency.WEEKLY) Color.White else TextSecondaryOnDark,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = if (budgetFrequency == BudgetFrequency.WEEKLY) "WEEKLY REMAINING BALANCE" else "REMAINING BALANCE",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextMutedOnDark,
-                    letterSpacing = 0.8.sp,
-                    fontSize = 10.sp
-                )
+                    Text(
+                        text = if (budgetFrequency == BudgetFrequency.WEEKLY) "WEEKLY REMAINING BALANCE" else "REMAINING BALANCE",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = TextMutedOnDark,
+                        letterSpacing = 0.8.sp,
+                        fontSize = 10.sp
+                    )
 
-                Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
 
-                val isNegative = remainingBalance < 0
-                val isZero = remainingBalance == 0.0 && totalIncome == 0.0
+                    val isNegative = remainingBalance < 0
+                    val isZero = remainingBalance == 0.0 && totalIncome == 0.0
 
-                val balanceColor = when {
-                    isNegative -> WarningRed
-                    isZero -> WarningAmber
-                    else -> MintGreenPrimary
-                }
+                    val balanceColor = when {
+                        isNegative -> WarningRed
+                        isZero -> WarningAmber
+                        else -> MintGreenPrimary
+                    }
 
-                Text(
-                    text = "${CurrencyUtils.formatPounds(remainingBalance)}${if (budgetFrequency == BudgetFrequency.WEEKLY) " / wk" else ""}",
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 30.sp),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = balanceColor
-                )
+                    Text(
+                        text = "${CurrencyUtils.formatPounds(remainingBalance)}${if (budgetFrequency == BudgetFrequency.WEEKLY) " / wk" else ""}",
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 30.sp),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = balanceColor
+                    )
 
                 // Income Sources Banner (FULLY COLLAPSIBLE)
                 AnimatedVisibility(

@@ -407,8 +407,8 @@ fun AddExpenseSection(
                                     Text(
                                         "0.00",
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF329883).copy(alpha = 0.6f),
-                                        fontSize = 26.sp
+                                        color = Color(0xFF329883).copy(alpha = 0.5f),
+                                        fontSize = 18.sp
                                     )
                                 },
                                 leadingIcon = {
@@ -416,17 +416,17 @@ fun AddExpenseSection(
                                         painter = painterResource(id = R.drawable.ic_app_logo),
                                         contentDescription = "MoneySight Logo Emblem",
                                         modifier = Modifier
-                                            .padding(start = 6.dp)
-                                            .size(26.dp)
+                                            .padding(start = 8.dp)
+                                            .size(28.dp)
                                             .clip(CircleShape)
                                     )
                                 },
                                 prefix = {
                                     Text(
-                                        "£",
+                                        "£ ",
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF329883),
-                                        fontSize = 26.sp
+                                        fontSize = 18.sp
                                     )
                                 },
                                 singleLine = true,
@@ -442,13 +442,13 @@ fun AddExpenseSection(
                                 ),
                                 shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedBorderColor = Color.Transparent,
-                                    unfocusedBorderColor = Color.Transparent,
-                                    focusedTextColor = Color(0xFF329883),
-                                    unfocusedTextColor = Color(0xFF329883),
-                                    cursorColor = Color(0xFF00796B)
+                                    focusedContainerColor = inputFieldBg,
+                                    unfocusedContainerColor = inputFieldBg,
+                                    focusedBorderColor = Color(0xFF329883),
+                                    unfocusedBorderColor = Color(0xFF329883).copy(alpha = 0.4f),
+                                    focusedTextColor = Color(0xFF0B2822),
+                                    unfocusedTextColor = Color(0xFF0B2822),
+                                    cursorColor = Color(0xFF329883)
                                 )
                             )
                         }

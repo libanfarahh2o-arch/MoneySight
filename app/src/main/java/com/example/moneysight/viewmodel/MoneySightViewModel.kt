@@ -952,6 +952,20 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         _incomeAmountInput.value = text
     }
 
+    private val _frequencyInput = MutableStateFlow("Monthly")
+    val frequencyInput: StateFlow<String> = _frequencyInput.asStateFlow()
+
+    private val _editFrequencyInput = MutableStateFlow("Monthly")
+    val editFrequencyInput: StateFlow<String> = _editFrequencyInput.asStateFlow()
+
+    fun onFrequencyChanged(text: String) {
+        _frequencyInput.value = text
+    }
+
+    fun onEditFrequencyChanged(text: String) {
+        _editFrequencyInput.value = text
+    }
+
     fun onAddExpenseSubmitted() {
         if (_isSubmitting.value) return
 
@@ -967,6 +981,7 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         val group = expenseGroups.value.find { it.id == groupId } ?: ExpenseGroup.DEFAULT_GENERAL
         val dueDate = _dueDateInput.value.trim()
         val categoryVal = _selectedCategoryForNewExpense.value.ifBlank { ExpenseCategories.getCategoryForExpense(description) }
+        val frequencyVal = _frequencyInput.value.ifBlank { "Monthly" }
 
         val newExpense = Expense(
             description = description,
@@ -975,6 +990,7 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
             groupId = group.id,
             groupName = group.name,
             dueDate = dueDate,
+            frequency = frequencyVal,
             listId = activeListId.value
         )
 
@@ -1007,6 +1023,7 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         _descriptionInput.value = ""
         _amountInput.value = ""
         _dueDateInput.value = ""
+        _frequencyInput.value = "Monthly"
         _selectedCategoryForNewExpense.value = "General"
     }
 
@@ -1113,6 +1130,7 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         _editGroupIdInput.value = expense.groupId
         _editNotesInput.value = expense.notes
         _editDueDateInput.value = expense.dueDate
+        _editFrequencyInput.value = if (expense.frequency.isNotBlank()) expense.frequency else "Monthly"
     }
 
     fun dismissEditDialog() {
@@ -1158,7 +1176,8 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
             groupId = group.id,
             groupName = group.name,
             notes = _editNotesInput.value.trim(),
-            dueDate = _editDueDateInput.value.trim()
+            dueDate = _editDueDateInput.value.trim(),
+            frequency = _editFrequencyInput.value.ifBlank { "Monthly" }
         )
         val availableForEdit = remainingBalance.value + original.amount
 
@@ -1186,6 +1205,7 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
 
     // Delete Expense Management
     fun requestDeleteExpense(expense: Expense) {
+        _showSelectBillToEditDialog.value = false
         _expenseToDelete.value = expense
     }
 
@@ -1198,7 +1218,8 @@ class MoneySightViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             repository.deleteExpense(expense.id)
             _expenseToDelete.value = null
-            _showSelectBillToEditDialog.value = true
+            _expenseToEdit.value = null
+            _pendingOverbudgetEdit.value = null
         }
     }
 

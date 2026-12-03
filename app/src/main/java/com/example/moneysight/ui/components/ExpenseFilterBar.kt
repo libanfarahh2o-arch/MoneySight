@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import com.moneysight.app.model.Expense
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -68,6 +69,7 @@ fun ExpenseFilterBar(
     selectedCategory: String?,
     selectedGroupId: String?,
     groups: List<ExpenseGroup>,
+    allExpenses: List<Expense> = emptyList(),
     selectedSortOrder: ExpenseSortOrder,
     activeListName: String = "This Month",
     onSearchQueryChanged: (String) -> Unit,
@@ -284,7 +286,17 @@ fun ExpenseFilterBar(
                 )
             }
 
-            groups.forEach { group ->
+            val hasGeneralExpenses = remember(allExpenses) {
+                allExpenses.any { it.groupId == "general" || it.groupName.equals("General", ignoreCase = true) }
+            }
+
+            groups.filter { group ->
+                if (group.id == "general" || group.name.equals("General", ignoreCase = true)) {
+                    hasGeneralExpenses
+                } else {
+                    true
+                }
+            }.forEach { group ->
                 val isSelected = selectedGroupId == group.id
                 Box(
                     modifier = Modifier

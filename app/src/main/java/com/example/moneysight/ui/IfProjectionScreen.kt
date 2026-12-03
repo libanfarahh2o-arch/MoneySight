@@ -46,6 +46,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -131,11 +132,11 @@ fun IfProjectionScreen(
 
     val isDark = LocalMoneySightColors.current.isDark
 
-    // Unique IF Page Deep Obsidian Cyan / Electric Turquoise Color Palette
-    val tealBg = if (isDark) Color(0xFF041D1A) else Color(0xFFE6FFFA)
-    val cardBg = if (isDark) Color(0xFF0A2A26) else Color(0xFFFFFFFF)
-    val cardBorder = if (isDark) Color(0xFF14534C) else Color(0xFF99F6E4)
-    val innerBoxBg = if (isDark) Color(0xFF06211E) else Color(0xFFCCFBF1)
+    // Unique IF Page Deep Dimmed Emerald / Soft Sage Mint Palette (Harmonized Cards & Page Background)
+    val tealBg = if (isDark) Color(0xFF06221D) else Color(0xFFDCECE7)
+    val cardBg = if (isDark) Color(0xFF092E27) else Color(0xFFCDE2DC)
+    val cardBorder = if (isDark) Color(0xFF14534C) else Color(0xFFB1D8CD)
+    val innerBoxBg = if (isDark) Color(0xFF06211E) else Color(0xFFC1DDD5)
     val primaryTeal = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0D9488)
     val lightTealContainer = if (isDark) Color(0xFF114B44) else Color(0xFF99F6E4)
     val textPrimary = if (isDark) Color(0xFFF0FDF4) else Color(0xFF022C22)
@@ -254,12 +255,14 @@ fun IfProjectionScreen(
             BubbleFloatingActionButton(
                 onClick = { viewModel.navigateTo(AppScreen.ANNUAL_CALCULATOR) },
                 primaryColor = primaryTeal,
-                textColor = Color.White,
+                textColor = primaryTeal,
                 text = "SUM",
-                fontSize = 14f,
+                iconVector = Icons.Default.CalendarToday,
+                fontSize = 13f,
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(bottom = 16.dp, end = 8.dp)
+                    .offset(y = 20.dp)
+                    .padding(bottom = 4.dp, end = 8.dp)
             )
         }
     ) { paddingValues ->
@@ -272,7 +275,7 @@ fun IfProjectionScreen(
                 start = 16.dp,
                 top = paddingValues.calculateTopPadding() + 8.dp,
                 end = 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 280.dp
+                bottom = paddingValues.calculateBottomPadding() + 90.dp
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -281,7 +284,7 @@ fun IfProjectionScreen(
                 val isPositive = projectedNetBalance >= 0
                 val resultColor = if (isPositive) IncomeGreen else ExpenseRose
                 val resultBorderColor = if (isPositive) IncomeGreen.copy(alpha = 0.6f) else ExpenseRose.copy(alpha = 0.6f)
-                val projectedResultCardBg = if (isDark) Color(0xFF0C3833) else Color(0xFFCCFBF1)
+                val projectedResultCardBg = cardBg
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -632,18 +635,18 @@ fun IfProjectionScreen(
                                         }
                                     }
                                 },
-                            placeholder = { Text("0.00", color = textSecondary.copy(alpha = 0.5f)) },
+                            placeholder = { Text("0.00", fontWeight = FontWeight.Bold, color = primaryTeal.copy(alpha = 0.5f), fontSize = 18.sp) },
                             leadingIcon = {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_app_logo),
                                     contentDescription = "MoneySight Logo Emblem",
                                     modifier = Modifier
                                         .padding(start = 8.dp)
-                                        .size(26.dp)
+                                        .size(28.dp)
                                         .clip(CircleShape)
                                 )
                             },
-                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
+                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = primaryTeal, fontSize = 18.sp) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Decimal,
@@ -655,15 +658,15 @@ fun IfProjectionScreen(
                                     keyboardController?.hide()
                                 }
                             ),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = innerBoxBg,
                                 unfocusedContainerColor = innerBoxBg,
-                                focusedBorderColor = IncomeGreen,
-                                unfocusedBorderColor = Color.Transparent,
+                                focusedBorderColor = primaryTeal,
+                                unfocusedBorderColor = primaryTeal.copy(alpha = 0.4f),
                                 focusedTextColor = textPrimary,
                                 unfocusedTextColor = textPrimary,
-                                cursorColor = IncomeGreen
+                                cursorColor = primaryTeal
                             )
                         )
                     }

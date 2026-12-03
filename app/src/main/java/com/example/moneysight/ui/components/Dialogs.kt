@@ -2369,7 +2369,7 @@ fun SimulateGraphDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(270.dp)
+                        .height(285.dp)
                 ) {
                     if (categoryBreakdowns.isEmpty()) {
                         Column(
@@ -2397,17 +2397,18 @@ fun SimulateGraphDialog(
                     } else {
                         when (selectedTab) {
                             0 -> {
-                                // Tab 1: Donut Pie Chart Canvas (Center-aligned, moved down for perfect centering!)
+                                // Tab 1: Donut Pie Chart Canvas (Perfectly centered between top tabs and bottom category chips!)
                                 Column(
                                     modifier = Modifier.fillMaxSize(),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
+                                    verticalArrangement = Arrangement.SpaceBetween
                                 ) {
+                                    Spacer(modifier = Modifier.weight(1f))
+
                                     Box(
                                         modifier = Modifier
-                                            .offset(y = 12.dp)
-                                            .size(200.dp)
-                                            .padding(4.dp)
+                                            .size(180.dp)
+                                            .padding(2.dp)
                                             .pointerInput(categoryBreakdowns) {
                                                 detectTapGestures { offset ->
                                                     val centerX = size.width / 2f
@@ -2544,10 +2545,13 @@ fun SimulateGraphDialog(
                                         }
                                     }
 
-                                    // Scrollable Category Chips below Donut Chart
+                                    Spacer(modifier = Modifier.weight(1f))
+
+                                    // Scrollable Category Chips further down right above Close button
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .padding(bottom = 2.dp)
                                             .horizontalScroll(rememberScrollState()),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {

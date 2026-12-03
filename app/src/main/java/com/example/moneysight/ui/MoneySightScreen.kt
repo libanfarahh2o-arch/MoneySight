@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -25,11 +26,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.filled.Approval
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.rememberScrollState
@@ -113,6 +118,7 @@ import com.moneysight.app.ui.theme.ExpenseSurface
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.moneysight.app.R
+import com.moneysight.app.ui.theme.ForestCardBorder
 import com.moneysight.app.ui.theme.ForestDarkBackground
 import com.moneysight.app.ui.theme.ForestSurface
 import com.moneysight.app.ui.theme.ForestSurfaceVariant
@@ -283,39 +289,44 @@ fun MoneySightScreen(
             Column(
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(bottom = 16.dp, end = 8.dp),
+                    .offset(y = 20.dp)
+                    .padding(bottom = 4.dp, end = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.End
             ) {
-                // 1. Top 3D Bubble Button: IF
-                BubbleFloatingActionButton(
-                    onClick = { viewModel.navigateTo(AppScreen.IF_PROJECTION) },
-                    primaryColor = EntryTeal,
-                    textColor = OnEntryTeal,
-                    text = "IF",
-                    fontSize = 15f
-                )
-
-                // 2. Middle 3D Bubble Button: SIM (Simulate)
+                // 1. Top 3D Bubble Button: SIM (Simulate - Purple Stacked Layers icon on top, SIM text underneath)
                 BubbleFloatingActionButton(
                     onClick = { viewModel.navigateTo(AppScreen.BILL_CHECKLIST) },
-                    primaryColor = Color(0xFF8E7CC3),
-                    textColor = Color.White,
+                    primaryColor = Color(0xFF6B21A8),
+                    textColor = Color(0xFF6B21A8),
                     text = "SIM",
-                    fontSize = 14f
+                    iconVector = Icons.Default.Layers,
+                    fontSize = 13f
                 )
 
-                // 3. Bottom 3D Bubble Button: STAMP
+                // 2. Middle 3D Bubble Button: IF (Green Lightning Bolt on top, IF text underneath)
+                BubbleFloatingActionButton(
+                    onClick = { viewModel.navigateTo(AppScreen.IF_PROJECTION) },
+                    primaryColor = Color(0xFF15803D),
+                    textColor = Color(0xFF15803D),
+                    text = "IF",
+                    iconVector = Icons.Default.FlashOn,
+                    fontSize = 13.5f
+                )
+
+                // 3. Bottom 3D Bubble Button: STAMP (Vibrant Solid Green Bubble when ON!)
                 BubbleFloatingActionButton(
                     onClick = {
                         if (isLiveList) {
                             viewModel.toggleStampMode()
                         }
                     },
-                    primaryColor = if (isStampActiveOnLive) Color(0xFF15803D) else Color(0xFF22543D),
-                    textColor = if (isStampActiveOnLive) Color.White else Color(0xFF81C784),
+                    primaryColor = if (isStampActiveOnLive) Color.White else Color(0xFFC2410C),
+                    textColor = if (isStampActiveOnLive) Color.White else Color(0xFFC2410C),
+                    solidBgColor = if (isStampActiveOnLive) Color(0xFF15803D) else null,
                     text = if (isStampActiveOnLive) "ON" else "STAMP",
-                    fontSize = if (isStampActiveOnLive) 14f else 11f
+                    iconVector = if (isStampActiveOnLive) Icons.Default.CheckCircle else Icons.Default.Approval,
+                    fontSize = if (isStampActiveOnLive) 13.5f else 11.5f
                 )
             }
         }
@@ -329,12 +340,32 @@ fun MoneySightScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    top = paddingValues.calculateTopPadding() + 16.dp,
+                    top = 0.dp,
                     end = 16.dp,
-                    bottom = paddingValues.calculateBottomPadding() + 24.dp
+                    bottom = paddingValues.calculateBottomPadding() + 140.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // 0. Standalone Top App Logo Emblem (Exact 50/50 Half-and-Half Overlap!)
+                item(key = "main_top_app_logo_box") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .zIndex(10f)
+                            .offset(y = 38.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_app_logo),
+                            contentDescription = "MoneySight Logo Emblem",
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .border(2.5.dp, Color(0xFF1E293B), CircleShape)
+                        )
+                    }
+                }
+
                 // 1. GROUP 1: Balance Header & Income Section
                 item(key = "balance_header") {
                     BalanceHeader(
@@ -657,6 +688,7 @@ fun MoneySightScreen(
                                 selectedCategory = selectedCategoryFilter,
                                 selectedGroupId = selectedGroupFilterId,
                                 groups = expenseGroups,
+                                allExpenses = expenses,
                                 selectedSortOrder = selectedSortOrder,
                                 activeListName = activeListName,
                                 onSearchQueryChanged = { viewModel.onExpenseSearchQueryChanged(it) },
@@ -767,6 +799,7 @@ fun MoneySightScreen(
                             filteredExpenses.forEach { expense ->
                                 ExpenseItem(
                                     expense = expense,
+                                    budgetFrequency = budgetFrequency,
                                     isStampModeActive = isStampActiveOnLive,
                                     onToggleStampedClicked = { viewModel.toggleExpenseStampedStatus(expense.id) }
                                 )
@@ -896,7 +929,6 @@ fun MoneySightScreen(
             onConfirm = { viewModel.saveEditExpenseSubmitted() },
             onDelete = {
                 val currentExpense = expenseToEdit
-                viewModel.dismissEditDialog()
                 if (currentExpense != null) {
                     viewModel.requestDeleteExpense(currentExpense)
                 }
@@ -966,11 +998,10 @@ fun MoneySightScreen(
     }
 
     // Select Bill to Edit / Delete Dialog
-    if (showSelectBillToEditDialog) {
+    if (showSelectBillToEditDialog && expenseToEdit == null && expenseToDelete == null) {
         SelectBillToEditDialog(
             expenses = filteredExpenses,
             onExpenseSelected = { expense ->
-                viewModel.dismissSelectBillToEditDialog()
                 viewModel.startEditingExpense(expense)
             },
             onDismiss = { viewModel.dismissSelectBillToEditDialog() }

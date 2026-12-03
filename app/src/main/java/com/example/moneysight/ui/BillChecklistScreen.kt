@@ -201,9 +201,10 @@ fun BillChecklistScreen(
             BubbleFloatingActionButton(
                 onClick = { viewModel.openSimulateGraphDialog() },
                 primaryColor = Color(0xFF6C5CE7),
-                textColor = Color.White,
+                textColor = Color(0xFF6C5CE7),
                 text = "GRAPH",
-                fontSize = 12.5f,
+                iconVector = Icons.Default.PieChart,
+                fontSize = 11.5f,
                 modifier = Modifier
                     .navigationBarsPadding()
                     .padding(bottom = 16.dp, end = 8.dp)
@@ -263,7 +264,7 @@ fun BillChecklistScreen(
                 start = 16.dp,
                 top = paddingValues.calculateTopPadding() + 16.dp,
                 end = 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 80.dp
+                bottom = paddingValues.calculateBottomPadding() + 120.dp
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -333,7 +334,18 @@ fun BillChecklistScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Manual Income Input Field (With Green Coins Badge!)
+                        Text(
+                            text = "CURRENT BALANCE (£)",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = ChecklistPurpleLight,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.5.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        // Manual Income / Current Balance Input Field
                         OutlinedTextField(
                             value = localIncomeText,
                             onValueChange = { input ->
@@ -344,19 +356,18 @@ fun BillChecklistScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Current Balance (£)", color = TextSecondaryOnDark, fontSize = 11.sp) },
-                            placeholder = { Text("0.00", color = TextMutedOnDark.copy(alpha = 0.5f)) },
+                            placeholder = { Text("0.00", fontWeight = FontWeight.Bold, color = ChecklistPurpleLight.copy(alpha = 0.5f), fontSize = 18.sp) },
                             leadingIcon = {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_app_logo),
                                     contentDescription = "MoneySight Logo Emblem",
                                     modifier = Modifier
                                         .padding(start = 8.dp)
-                                        .size(26.dp)
+                                        .size(28.dp)
                                         .clip(CircleShape)
                                 )
                             },
-                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = IncomeGreen) },
+                            prefix = { Text("£ ", fontWeight = FontWeight.Bold, color = ChecklistPurpleLight, fontSize = 18.sp) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Decimal,
@@ -369,15 +380,15 @@ fun BillChecklistScreen(
                                     viewModel.onChecklistIncomeInputChanged(localIncomeText)
                                 }
                             ),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = ChecklistSurfaceVariant,
                                 unfocusedContainerColor = ChecklistSurfaceVariant,
-                                focusedBorderColor = IncomeGreen,
-                                unfocusedBorderColor = ChecklistBorder,
+                                focusedBorderColor = ChecklistPurpleLight,
+                                unfocusedBorderColor = ChecklistPurpleLight.copy(alpha = 0.4f),
                                 focusedTextColor = TextPrimaryOnDark,
                                 unfocusedTextColor = TextPrimaryOnDark,
-                                cursorColor = IncomeGreen
+                                cursorColor = ChecklistPurpleLight
                             )
                         )
                     }
