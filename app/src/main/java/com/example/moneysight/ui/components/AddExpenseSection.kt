@@ -456,25 +456,23 @@ fun AddExpenseSection(
 
                         val isValidInput = descriptionInput.isNotBlank() && amountInput.toDoubleOrNull()?.let { it > 0 } == true
 
-                        TextButton(
-                            onClick = {
-                                keyboardController?.hide()
-                                onAddExpenseClicked()
-                            },
-                            enabled = isValidInput && !isSubmitting,
+                        Box(
                             modifier = Modifier
                                 .align(Alignment.Bottom)
                                 .height(56.dp)
-                                .padding(bottom = 2.dp, start = 4.dp),
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = Color(0xFF0D9488),
-                                disabledContentColor = Color(0xFF0D9488).copy(alpha = 0.35f)
-                            )
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(enabled = isValidInput && !isSubmitting) {
+                                    keyboardController?.hide()
+                                    onAddExpenseClicked()
+                                }
+                                .padding(horizontal = 10.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "+ Add",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
+                                color = if (isValidInput && !isSubmitting) Color(0xFF0D9488) else Color(0xFF0D9488).copy(alpha = 0.35f),
                                 fontSize = 17.sp
                             )
                         }
