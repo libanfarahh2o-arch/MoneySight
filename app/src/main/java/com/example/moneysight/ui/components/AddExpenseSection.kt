@@ -48,6 +48,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -455,28 +456,26 @@ fun AddExpenseSection(
 
                         val isValidInput = descriptionInput.isNotBlank() && amountInput.toDoubleOrNull()?.let { it > 0 } == true
 
-                        Button(
+                        TextButton(
                             onClick = {
                                 keyboardController?.hide()
                                 onAddExpenseClicked()
                             },
                             enabled = isValidInput && !isSubmitting,
                             modifier = Modifier
-                                .height(48.dp)
-                                .width(110.dp),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFC7D8D2),
-                                contentColor = Color(0xFF0B2822),
-                                disabledContainerColor = Color(0xFFE2ECE8),
-                                disabledContentColor = Color(0xFF8DA39B)
+                                .align(Alignment.Bottom)
+                                .height(56.dp)
+                                .padding(bottom = 2.dp, start = 4.dp),
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = Color(0xFF0D9488),
+                                disabledContentColor = Color(0xFF0D9488).copy(alpha = 0.35f)
                             )
                         ) {
                             Text(
                                 text = "+ Add",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 17.sp
                             )
                         }
                     }
