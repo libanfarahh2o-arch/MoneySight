@@ -72,6 +72,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -142,6 +143,12 @@ fun IfProjectionScreen(
     val textPrimary = if (isDark) Color(0xFFF0FDF4) else Color(0xFF022C22)
     val textSecondary = if (isDark) Color(0xFF99F6E4).copy(alpha = 0.8f) else Color(0xFF115E59)
 
+    val unselectedBtnBg = if (isDark) Color(0xFF06211E) else Color(0xFFF1F5F9)
+    val unselectedBtnBorder = if (isDark) Color(0xFF14534C) else Color(0xFFE2E8F0)
+    val unselectedBtnText = if (isDark) textPrimary else Color(0xFF334155)
+    val dividerColor = if (isDark) Color(0xFF14534C) else Color(0xFFE2E8F0)
+    val subheadTextColor = if (isDark) textSecondary else Color(0xFF475569)
+
     var incomeInput by remember(totalIncome) {
         mutableStateOf(if (totalIncome > 0) totalIncome.toString() else "2500")
     }
@@ -150,6 +157,7 @@ fun IfProjectionScreen(
     var isProjectedResultsExpanded by remember { mutableStateOf(true) }
     var isCustomMultiplierVisible by remember { mutableStateOf(false) }
     var showIfInfoDialog by remember { mutableStateOf(false) }
+    var showResetIfConfirmDialog by remember { mutableStateOf(false) }
     var outgoingsSearchQuery by remember { mutableStateOf("") }
     var showAnnualBillsDialog by remember { mutableStateOf(false) }
     var selectedBillForAnnualDetail by remember { mutableStateOf<Expense?>(null) }
@@ -234,12 +242,7 @@ fun IfProjectionScreen(
                         )
                     }
                     IconButton(
-                        onClick = {
-                            incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
-                            multiplierInput = "1"
-                            outgoingsSearchQuery = ""
-                            liveExpenses.forEach { includedExpensesMap[it.id] = true }
-                        }
+                        onClick = { showResetIfConfirmDialog = true }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
@@ -328,12 +331,15 @@ fun IfProjectionScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Net Projected Profit Hero Number Box (Pure White Background!)
+                        val heroBoxBg = if (isDark) innerBoxBg else Color.White
+                        val heroSubtextColor = if (isDark) textSecondary else Color(0xFF64748B)
+
+                        // Net Projected Profit Hero Number Box
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White)
+                                .background(heroBoxBg)
                                 .border(1.5.dp, resultBorderColor.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                                 .clickable { isProjectedResultsExpanded = !isProjectedResultsExpanded }
                                 .padding(vertical = 14.dp, horizontal = 16.dp),
@@ -347,7 +353,7 @@ fun IfProjectionScreen(
                                     text = "REMAINING BALANCE",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF64748B),
+                                    color = heroSubtextColor,
                                     fontSize = 11.sp,
                                     letterSpacing = 0.5.sp
                                 )
@@ -384,7 +390,7 @@ fun IfProjectionScreen(
                                         Text(
                                             text = "Money Made (Income)",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF64748B),
+                                            color = subheadTextColor,
                                             fontSize = 11.sp
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
@@ -401,7 +407,7 @@ fun IfProjectionScreen(
                                         Text(
                                             text = "Money Paid (Outgoings)",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF64748B),
+                                            color = subheadTextColor,
                                             fontSize = 11.sp
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
@@ -422,7 +428,7 @@ fun IfProjectionScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(1.dp)
-                                        .background(Color(0xFFE2E8F0))
+                                        .background(dividerColor)
                                 )
 
                                 Spacer(modifier = Modifier.height(14.dp))
@@ -432,7 +438,7 @@ fun IfProjectionScreen(
                                     text = "TIME MULTIPLIER (DURATION)",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF475569),
+                                    color = subheadTextColor,
                                     fontSize = 11.sp,
                                     letterSpacing = 0.5.sp,
                                     modifier = Modifier.align(Alignment.Start)
@@ -456,10 +462,10 @@ fun IfProjectionScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
+                                                .background(if (isSelected) primaryTeal else unselectedBtnBg)
                                                 .border(
                                                     1.dp,
-                                                    if (isSelected) primaryTeal else Color(0xFFE2E8F0),
+                                                    if (isSelected) primaryTeal else unselectedBtnBorder,
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .clickable { multiplierInput = multVal }
@@ -470,7 +476,7 @@ fun IfProjectionScreen(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) Color.White else Color(0xFF334155),
+                                                color = if (isSelected) Color.White else unselectedBtnText,
                                                 fontSize = 11.sp,
                                                 maxLines = 1,
                                                 textAlign = TextAlign.Center
@@ -496,10 +502,10 @@ fun IfProjectionScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(if (isSelected) primaryTeal else Color(0xFFF1F5F9))
+                                                .background(if (isSelected) primaryTeal else unselectedBtnBg)
                                                 .border(
                                                     1.dp,
-                                                    if (isSelected) primaryTeal else Color(0xFFE2E8F0),
+                                                    if (isSelected) primaryTeal else unselectedBtnBorder,
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .clickable { multiplierInput = multVal }
@@ -510,7 +516,7 @@ fun IfProjectionScreen(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) Color.White else Color(0xFF334155),
+                                                color = if (isSelected) Color.White else unselectedBtnText,
                                                 fontSize = 11.sp,
                                                 maxLines = 1,
                                                 textAlign = TextAlign.Center
@@ -523,10 +529,10 @@ fun IfProjectionScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(if (isCustomMultiplierVisible) primaryTeal.copy(alpha = 0.15f) else Color(0xFFF1F5F9))
+                                            .background(if (isCustomMultiplierVisible) primaryTeal.copy(alpha = 0.15f) else unselectedBtnBg)
                                             .border(
                                                 1.dp,
-                                                if (isCustomMultiplierVisible) primaryTeal else Color(0xFFE2E8F0),
+                                                if (isCustomMultiplierVisible) primaryTeal else unselectedBtnBorder,
                                                 RoundedCornerShape(12.dp)
                                             )
                                             .clickable { isCustomMultiplierVisible = !isCustomMultiplierVisible }
@@ -563,18 +569,18 @@ fun IfProjectionScreen(
                                                 }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
-                                            label = { Text("Custom Multiplier (Months)", color = Color(0xFF64748B), fontSize = 12.sp) },
-                                            placeholder = { Text("e.g. 5, 10, 18", color = Color(0xFF94A3B8)) },
+                                            label = { Text("Custom Multiplier (Months)", color = subheadTextColor, fontSize = 12.sp) },
+                                            placeholder = { Text("e.g. 5, 10, 18", color = subheadTextColor.copy(alpha = 0.6f)) },
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             shape = RoundedCornerShape(14.dp),
                                             colors = OutlinedTextFieldDefaults.colors(
-                                                focusedContainerColor = Color(0xFFF8FAFC),
-                                                unfocusedContainerColor = Color(0xFFF8FAFC),
+                                                focusedContainerColor = unselectedBtnBg,
+                                                unfocusedContainerColor = unselectedBtnBg,
                                                 focusedBorderColor = primaryTeal,
-                                                unfocusedBorderColor = Color(0xFFCBD5E1),
-                                                focusedTextColor = Color(0xFF0F172A),
-                                                unfocusedTextColor = Color(0xFF0F172A),
+                                                unfocusedBorderColor = unselectedBtnBorder,
+                                                focusedTextColor = textPrimary,
+                                                unfocusedTextColor = textPrimary,
                                                 cursorColor = primaryTeal
                                             )
                                         )
@@ -1077,6 +1083,75 @@ fun IfProjectionScreen(
                     )
                 ) {
                     Text("Got It!", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+
+    // Reset IF Projection Calculator Confirmation Dialog
+    if (showResetIfConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetIfConfirmDialog = false },
+            containerColor = cardBg,
+            shape = RoundedCornerShape(22.dp),
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(primaryTeal.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = null,
+                            tint = primaryTeal,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Reset IF Calculator?",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimary,
+                        fontSize = 18.sp
+                    )
+                }
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to reset your IF Projection calculator? This will reset your income payday amount, time multiplier, and bill selections back to default.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        incomeInput = if (totalIncome > 0) totalIncome.toString() else "2500"
+                        multiplierInput = "1"
+                        outgoingsSearchQuery = ""
+                        liveExpenses.forEach { includedExpensesMap[it.id] = true }
+                        showResetIfConfirmDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = primaryTeal,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Reset", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showResetIfConfirmDialog = false }
+                ) {
+                    Text("Cancel", color = textSecondary, fontWeight = FontWeight.Medium)
                 }
             }
         )

@@ -2636,7 +2636,12 @@ fun SimulateGraphDialog(
                                                 Column(
                                                     horizontalAlignment = Alignment.CenterHorizontally,
                                                     verticalArrangement = Arrangement.Bottom,
-                                                    modifier = Modifier.width(52.dp)
+                                                    modifier = Modifier
+                                                        .width(56.dp)
+                                                        .clickable {
+                                                            selectedGraphCategory = item
+                                                            showCategoryBillsModal = true
+                                                        }
                                                 ) {
                                                     // Pill Badge Amount Above Bar
                                                     Box(
@@ -2660,19 +2665,20 @@ fun SimulateGraphDialog(
                                                     Box(
                                                         modifier = Modifier
                                                             .width(32.dp)
-                                                            .fillMaxHeight(fraction = barFraction * 0.72f)
+                                                            .fillMaxHeight(fraction = barFraction * 0.65f)
                                                             .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                                                             .background(preset.color)
                                                     )
 
-                                                    Spacer(modifier = Modifier.height(8.dp))
+                                                    Spacer(modifier = Modifier.height(6.dp))
 
-                                                    // Category Icon Below Bar
+                                                    // Category Icon Circle Below Bar (Clickable!)
                                                     Box(
                                                         modifier = Modifier
-                                                            .size(32.dp)
+                                                            .size(34.dp)
                                                             .clip(CircleShape)
-                                                            .background(preset.color),
+                                                            .background(preset.color)
+                                                            .border(1.5.dp, Color.White.copy(alpha = 0.8f), CircleShape),
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Icon(
@@ -2682,6 +2688,18 @@ fun SimulateGraphDialog(
                                                             modifier = Modifier.size(18.dp)
                                                         )
                                                     }
+
+                                                    Spacer(modifier = Modifier.height(2.dp))
+
+                                                    Text(
+                                                        text = item.categoryName,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = preset.color,
+                                                        fontSize = 9.5.sp,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
                                                 }
                                             }
                                         }
@@ -2699,7 +2717,12 @@ fun SimulateGraphDialog(
                                         val preset = ExpenseCategories.getPresetForCategory(item.categoryName)
 
                                         Card(
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    selectedGraphCategory = item
+                                                    showCategoryBillsModal = true
+                                                },
                                             shape = RoundedCornerShape(16.dp),
                                             colors = CardDefaults.cardColors(containerColor = cardBg)
                                         ) {
@@ -2739,6 +2762,21 @@ fun SimulateGraphDialog(
                                                             color = textSecondary,
                                                             fontSize = 11.sp
                                                         )
+                                                        Spacer(modifier = Modifier.width(6.dp))
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .size(22.dp)
+                                                                .clip(CircleShape)
+                                                                .background(EntryTealContainer),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Default.Visibility,
+                                                                contentDescription = "View Category Bills",
+                                                                tint = EntryTeal,
+                                                                modifier = Modifier.size(13.dp)
+                                                            )
+                                                        }
                                                     }
 
                                                     Column(horizontalAlignment = Alignment.End) {

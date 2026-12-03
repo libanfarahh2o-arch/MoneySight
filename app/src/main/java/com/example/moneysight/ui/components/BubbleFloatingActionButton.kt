@@ -1,6 +1,7 @@
 package com.moneysight.app.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,8 @@ fun BubbleFloatingActionButton(
                 .clip(CircleShape),
             contentAlignment = Alignment.Center
         ) {
+            val isDark = isSystemInDarkTheme()
+
             // Smooth 3D Glass Bubble Sphere Canvas Drawing
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = this.size.width
@@ -77,6 +80,16 @@ fun BubbleFloatingActionButton(
                             solidBgColor.copy(alpha = 0.95f),
                             solidBgColor,
                             solidBgColor
+                        ),
+                        center = Offset(w * 0.35f, h * 0.30f),
+                        radius = w * 0.85f
+                    )
+                } else if (isDark) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF334155),
+                            Color(0xFF1E293B),
+                            Color(0xFF0F172A)
                         ),
                         center = Offset(w * 0.35f, h * 0.30f),
                         radius = w * 0.85f

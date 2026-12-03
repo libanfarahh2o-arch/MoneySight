@@ -357,11 +357,12 @@ fun MoneySightScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_app_logo),
-                            contentDescription = "MoneySight Logo Emblem",
+                            contentDescription = "MoneySight Logo Emblem - Tap to toggle Light or Dark mode",
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(CircleShape)
                                 .border(2.5.dp, Color(0xFF1E293B), CircleShape)
+                                .clickable { viewModel.toggleThemeMode() }
                         )
                     }
                 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -282,12 +283,16 @@ fun BillChecklistScreen(
                     Column(
                         modifier = Modifier.padding(18.dp)
                     ) {
+                        val isDarkSimulate = isSystemInDarkTheme()
+                        val balanceBoxBg = if (isDarkSimulate) ChecklistSurfaceVariant else Color.White
+                        val balanceSubtextColor = if (isDarkSimulate) TextSecondaryOnDark else Color(0xFF64748B)
+
                         // Calculated "REMAINING BALANCE" Summary Box (Centralized Alignment!)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Color.White)
+                                .background(balanceBoxBg)
                                 .border(
                                     1.5.dp,
                                     if (remainingAfterUnpaid >= 0) IncomeGreen.copy(alpha = 0.6f)
@@ -315,7 +320,7 @@ fun BillChecklistScreen(
                                 Text(
                                     text = "Bank balance after unpaid bills.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF64748B),
+                                    color = balanceSubtextColor,
                                     fontSize = 10.5.sp,
                                     textAlign = TextAlign.Center
                                 )
