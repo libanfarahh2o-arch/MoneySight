@@ -73,6 +73,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import com.moneysight.app.ui.components.SimulateGraphDialog
+import com.moneysight.app.ui.theme.LocalMoneySightColors
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -283,7 +284,7 @@ fun BillChecklistScreen(
                     Column(
                         modifier = Modifier.padding(18.dp)
                     ) {
-                        val isDarkSimulate = isSystemInDarkTheme()
+                        val isDarkSimulate = LocalMoneySightColors.current.isDark
                         val balanceBoxBg = if (isDarkSimulate) ChecklistSurfaceVariant else Color.White
                         val balanceSubtextColor = if (isDarkSimulate) TextSecondaryOnDark else Color(0xFF64748B)
 
