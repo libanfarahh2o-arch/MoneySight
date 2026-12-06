@@ -1772,14 +1772,14 @@ fun ManagePresetsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.White,
+        containerColor = ForestSurface,
         shape = RoundedCornerShape(28.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.GridView,
                     contentDescription = null,
-                    tint = Color(0xFF00796B),
+                    tint = EntryTeal,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -1788,13 +1788,13 @@ fun ManagePresetsDialog(
                         text = "Manage Presets",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF002920)
+                        color = TextPrimaryOnDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Select presets to show in 'Where is your money going?'",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF4B635C),
+                        color = TextSecondaryOnDark,
                         fontSize = 11.5.sp
                     )
                 }
@@ -1815,7 +1815,7 @@ fun ManagePresetsDialog(
                         placeholder = {
                             Text(
                                 "Add custom preset...",
-                                color = Color(0xFF6A877E).copy(alpha = 0.8f),
+                                color = TextMutedOnDark.copy(alpha = 0.8f),
                                 fontSize = 13.sp
                             )
                         },
@@ -1824,13 +1824,13 @@ fun ManagePresetsDialog(
                         keyboardActions = KeyboardActions(onDone = { onAddCustomPresetClicked() }),
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFFE2F0EC),
-                            unfocusedContainerColor = Color(0xFFE2F0EC),
-                            focusedBorderColor = Color(0xFF00796B),
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedTextColor = Color(0xFF002920),
-                            unfocusedTextColor = Color(0xFF002920),
-                            cursorColor = Color(0xFF00796B)
+                            focusedContainerColor = ForestSurfaceVariant,
+                            unfocusedContainerColor = ForestSurfaceVariant,
+                            focusedBorderColor = EntryTeal,
+                            unfocusedBorderColor = ForestCardBorder,
+                            focusedTextColor = TextPrimaryOnDark,
+                            unfocusedTextColor = TextPrimaryOnDark,
+                            cursorColor = EntryTeal
                         )
                     )
 
@@ -1839,10 +1839,10 @@ fun ManagePresetsDialog(
                         enabled = customPresetInput.isNotBlank(),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFC7E5DC),
-                            contentColor = Color(0xFF004D40),
-                            disabledContainerColor = Color(0xFFE2F0EC),
-                            disabledContentColor = Color(0xFF6A877E)
+                            containerColor = EntryTealContainer,
+                            contentColor = EntryTeal,
+                            disabledContainerColor = ForestSurfaceVariant,
+                            disabledContentColor = TextMutedOnDark
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
                     ) {
@@ -1862,7 +1862,7 @@ fun ManagePresetsDialog(
                         text = "$totalSelected / $totalAvailable selected",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF00796B),
+                        color = EntryTeal,
                         fontSize = 12.sp
                     )
 
@@ -1871,7 +1871,7 @@ fun ManagePresetsDialog(
                             text = "Select All",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF00796B),
+                            color = EntryTeal,
                             fontSize = 12.sp,
                             modifier = Modifier.clickable { onSelectAllClicked() }
                         )
@@ -1880,7 +1880,7 @@ fun ManagePresetsDialog(
                             text = "Deselect All",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF4B635C),
+                            color = TextSecondaryOnDark,
                             fontSize = 12.sp,
                             modifier = Modifier.clickable { onDeselectAllClicked() }
                         )
@@ -1905,7 +1905,7 @@ fun ManagePresetsDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(if (isSelected) Color(0xFFD6F2EA) else Color.Transparent)
+                                .background(if (isSelected) EntryTealContainer else Color.Transparent)
                                 .clickable { onTogglePresetSelected(preset.title) }
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                             contentAlignment = Alignment.Center
@@ -1940,7 +1940,7 @@ fun ManagePresetsDialog(
                                                 .size(16.dp)
                                                 .align(Alignment.BottomEnd)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFF00796B)),
+                                                .background(EntryTeal),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
@@ -1959,7 +1959,7 @@ fun ManagePresetsDialog(
                                     text = preset.title,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1F2D2A),
+                                    color = TextPrimaryOnDark,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -1988,8 +1988,8 @@ fun ManagePresetsDialog(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00897B),
-                    contentColor = Color.White
+                    containerColor = EntryTeal,
+                    contentColor = OnEntryTeal
                 ),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)
             ) {

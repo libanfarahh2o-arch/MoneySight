@@ -1,7 +1,6 @@
 package com.moneysight.app.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.moneysight.app.ui.theme.LocalMoneySightColors
 
 /**
  * Custom 3D Smooth Glossy Glass Bubble Floating Action Button.
- * Renders a smooth, spherical 3D glass bubble with a top-left light sheen crescent arc,
- * bottom light refraction glow, and Icon ON TOP + bold Title Text UNDERNEATH.
+ * Renders a smooth 3D glass sphere with an Icon ON TOP and bold Title Text UNDERNEATH.
+ * Fully adapts to Dark Mode with glowing pastel accent text & icons on dark 3D glass spheres.
  */
 @Composable
 fun BubbleFloatingActionButton(
@@ -49,10 +49,35 @@ fun BubbleFloatingActionButton(
     fontSize: Float = 12.5f,
     size: Dp = 56.dp
 ) {
+    val isDark = LocalMoneySightColors.current.isDark
+
+    val buttonTextColor = if (solidBgColor != null) {
+        Color.White
+    } else if (isDark) {
+        when (text) {
+            "SIM" -> Color(0xFFC4B5FD)      // Glowing pastel lavender
+            "IF" -> Color(0xFF2DD4BF)       // Glowing pastel turquoise
+            "STAMP", "ON" -> Color(0xFFFDBA74) // Glowing pastel amber
+            "SUM" -> Color(0xFF2DD4BF)
+            "GRAPH" -> Color(0xFFC4B5FD)
+            else -> Color.White
+        }
+    } else {
+        textColor
+    }
+
+    val buttonIconTint = if (solidBgColor != null) {
+        Color.White
+    } else if (isDark) {
+        buttonTextColor
+    } else {
+        primaryColor
+    }
+
     FloatingActionButton(
         onClick = onClick,
         containerColor = Color.Transparent,
-        contentColor = textColor,
+        contentColor = buttonTextColor,
         shape = CircleShape,
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = 6.dp,
@@ -66,8 +91,6 @@ fun BubbleFloatingActionButton(
                 .clip(CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            val isDark = isSystemInDarkTheme()
-
             // Smooth 3D Glass Bubble Sphere Canvas Drawing
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = this.size.width
@@ -113,8 +136,8 @@ fun BubbleFloatingActionButton(
                 drawArc(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = 0.90f),
-                            Color.White.copy(alpha = 0.30f),
+                            Color.White.copy(alpha = if (isDark) 0.50f else 0.90f),
+                            Color.White.copy(alpha = if (isDark) 0.15f else 0.30f),
                             Color.Transparent
                         ),
                         start = Offset(0f, 0f),
@@ -131,7 +154,7 @@ fun BubbleFloatingActionButton(
                 // 3. Bottom Glass Refraction Glow
                 val strokeRefract = 2.dp.toPx()
                 drawArc(
-                    color = if (solidBgColor != null) Color.White.copy(alpha = 0.35f) else primaryColor.copy(alpha = 0.25f),
+                    color = if (solidBgColor != null) Color.White.copy(alpha = 0.35f) else buttonTextColor.copy(alpha = 0.25f),
                     startAngle = 10f,
                     sweepAngle = 80f,
                     useCenter = false,
@@ -144,6 +167,8 @@ fun BubbleFloatingActionButton(
                 val strokeRim = 1.2.dp.toPx()
                 val rimBrush = if (solidBgColor != null) {
                     Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.8f), solidBgColor, Color.White.copy(alpha = 0.8f)))
+                } else if (isDark) {
+                    Brush.sweepGradient(listOf(Color(0xFF64748B), buttonTextColor, Color(0xFF64748B)))
                 } else {
                     Brush.sweepGradient(listOf(Color.White, primaryColor.copy(alpha = 0.45f), Color.White))
                 }
@@ -163,7 +188,7 @@ fun BubbleFloatingActionButton(
                     Icon(
                         imageVector = iconVector,
                         contentDescription = null,
-                        tint = if (solidBgColor != null) Color.White else primaryColor,
+                        tint = buttonIconTint,
                         modifier = Modifier.size(18.dp)
                     )
                 } else if (iconEmoji != null) {
@@ -181,7 +206,7 @@ fun BubbleFloatingActionButton(
                     style = TextStyle(
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = fontSize.sp,
-                        color = textColor,
+                        color = buttonTextColor,
                         textAlign = TextAlign.Center
                     )
                 )
